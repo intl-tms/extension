@@ -74,7 +74,7 @@ export const PAGE = {
   unsavedMark: "unsaved edits",
   none: "Nothing marked on this page. Switch edit mode on, or reload the page.",
   noMatch: "No translation on this page matches that.",
-  footer: "Point at a row to find it on the page, click to edit it. A violet dot means unsaved edits.",
+  footer: "Point at a row to find it on the page, click to edit it. A dot means unsaved edits.",
 } as const;
 
 /** Side Panel. */
@@ -111,6 +111,9 @@ export const PANEL = {
   requiredMarkLabel: "required",
   /** A Read-only Field the website has no value for. */
   emptyValue: "—",
+  /** Under a translation the website gives a length limit. Over it, Save still works: the Editor decides. */
+  lengthCount: (count: number, limit: number) => `${count} / ${limit} characters`,
+  lengthOver: (count: number, limit: number) => `${count} / ${limit} characters, ${count - limit} over the limit`,
   valueLabel: (language: string) => `${language} translation`,
   fieldLabel: (language: string, label: string) => `${language} ${label}`,
   hintRequired: (locales: readonly string[]) => `Required field empty in hidden locale(s): ${list(locales)}`,

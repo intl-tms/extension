@@ -1,6 +1,6 @@
 // @vitest-environment jsdom
 import { describe, expect, it, vi } from "vitest";
-import { SETTINGS } from "../src/shared/strings.js";
+import { SETTINGS, TABS } from "../src/shared/strings.js";
 import type { Theme, ThemeSetting } from "../src/shared/theme.js";
 import { panel } from "./support/view.js";
 
@@ -27,11 +27,57 @@ const radios = (view: ReturnType<typeof panel>) => view.roles<HTMLInputElement>(
 const checked = (view: ReturnType<typeof panel>) => radios(view).find((radio) => radio.checked)?.value;
 
 describe("panel view: Settings", () => {
-  it("is a tab of its own, off screen until chosen", () => {
+  it("is not a section in the tab bar", () => {
+    expect(panel().tabs().some((button) => button.dataset.tab === "settings")).toBe(false);
+  });
+
+  it("opens from a labelled icon button in the header, off screen until then", () => {
     const view = panel();
+    const button = view.button("settings-button");
+    expect([button.closest("header") !== null, button.getAttribute("aria-label"), button.textContent]).toEqual([true, TABS.settings, ""]);
     expect(view.shown(view.role("settings"))).toBe(false);
-    view.tab("settings").click();
+    button.click();
     expect([view.shown(view.role("settings")), view.shown(view.role("editor"))]).toEqual([true, false]);
+  });
+
+  it("the button says whether Settings is open, and names what it opens", () => {
+    const view = panel();
+    const button = view.button("settings-button");
+    expect([button.getAttribute("aria-expanded"), button.getAttribute("aria-controls")]).toEqual(["false", view.role("settings")?.id]);
+    button.click();
+    expect(button.getAttribute("aria-expanded")).toBe("true");
+  });
+
+  it("is named by its heading", () => {
+    const view = panel();
+    const pane = view.role("settings");
+    expect(view.container.querySelector(`#${pane?.getAttribute("aria-labelledby")}`)?.textContent).toBe(TABS.settings);
+  });
+
+  it("while open, no section is selected, and the last one keeps the bar's stop", () => {
+    const view = panel();
+    view.tab("page").click();
+    view.button("settings-button").click();
+    expect([view.current(), view.tabs().map((button) => button.tabIndex)]).toEqual([undefined, [-1, 0, -1]]);
+  });
+
+  it("pressing the button again returns to the section it was opened from", () => {
+    const view = panel();
+    view.tab("log").click();
+    view.button("settings-button").click();
+    view.button("settings-button").click();
+    expect([view.current(), view.shown(view.role("settings"))]).toEqual(["log", false]);
+  });
+
+  it("choosing a section closes it", () => {
+    const view = panel();
+    view.button("settings-button").click();
+    view.tab("page").click();
+    expect([view.shown(view.role("settings")), view.shown(view.role("page")), view.button("settings-button").getAttribute("aria-expanded")]).toEqual([
+      false,
+      true,
+      "false",
+    ]);
   });
 
   it("offers Light, Dark and Device as one named group of radio buttons", () => {

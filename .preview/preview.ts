@@ -32,7 +32,7 @@ driver.setConfig({
   locales: ["en", "da", "es", "de", "fr"],
   sourceLocale: "en",
   schema: {
-    valueField: { type: "textarea" },
+    valueField: { type: "textarea", maxLengthField: "charLimit" } as never,
     fields: [
       {
         type: "select",
@@ -61,10 +61,10 @@ driver.setValues(
       description: "Button under the basket. Keep it under 20 characters.",
     },
     locales: {
-      da: { value: "Gem alle ændringer i din indkøbskurv", workflow: "legal", glossary: "cart = indkøbskurv", charLimit: "36 — set by the design system" },
-      en: { value: "Save all changes", workflow: "signed", glossary: "", charLimit: "36 — set by the design system" },
-      es: { value: "Guardar todos los cambios de la cesta", workflow: "needs-copy", glossary: "", charLimit: "36 — set by the design system" },
-      de: { value: "Alle Änderungen speichern", workflow: "", glossary: "", charLimit: "36 — set by the design system" },
+      da: { value: "Gem alle ændringer i din indkøbskurv", workflow: "legal", glossary: "cart = indkøbskurv", charLimit: 32 },
+      en: { value: "Save all changes", workflow: "signed", glossary: "", charLimit: 32 },
+      es: { value: "Guardar todos los cambios de la cesta", workflow: "needs-copy", glossary: "", charLimit: 32 },
+      de: { value: "Alle Änderungen speichern", workflow: "", glossary: "", charLimit: 32 },
       fr: { value: "", workflow: "needs-copy", glossary: "", charLimit: "" },
     },
   } as never,

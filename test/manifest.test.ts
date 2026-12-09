@@ -40,9 +40,9 @@ describe("manifest", () => {
     expect([manifest.manifest_version, manifest.minimum_chrome_version]).toEqual([3, "116"]);
   });
 
-  it("extension pages allow only the Extension's own scripts and styles", () => {
+  it("extension pages allow only the Extension's own scripts, styles and images", () => {
     expect((manifest.content_security_policy as { extension_pages: string }).extension_pages).toBe(
-      "default-src 'none'; script-src 'self'; style-src 'self'",
+      "default-src 'none'; script-src 'self'; style-src 'self'; img-src 'self'",
     );
   });
 });

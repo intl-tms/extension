@@ -40,14 +40,56 @@ ul {
 /* The key                                                             */
 /* ------------------------------------------------------------------ */
 
+/* The product on the left; the Editor's own settings in the corner, apart from the work. */
 .panel-header {
-  padding: 10px var(--gutter);
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  padding: 10px 10px 10px var(--gutter);
   border-bottom: 1px solid var(--border);
 }
 
+.panel-brand {
+  flex: 1 1 auto;
+  min-width: 0;
+}
+
 .panel-header h1 {
-  font-size: var(--size-base);
+  font-family: var(--font-display);
+  font-size: 16px;
   font-weight: 600;
+  letter-spacing: -0.005em;
+}
+
+/* A ghost button: no box until pointed at, so the header stays one quiet line. */
+.icon-button {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  flex: 0 0 auto;
+  width: 30px;
+  height: 30px;
+  padding: 0;
+  border: 1px solid transparent;
+  border-radius: var(--radius-control);
+  background: none;
+  color: var(--text-muted);
+}
+
+.icon-button:hover {
+  background: var(--surface-sunken);
+  color: var(--text);
+}
+
+.icon-button[data-current="true"] {
+  border-color: var(--border);
+  background: var(--surface-sunken);
+  color: var(--text);
+}
+
+.icon-button:focus-visible {
+  outline: 2px solid var(--accent);
+  outline-offset: 1px;
 }
 
 /* ------------------------------------------------------------------ */
@@ -82,11 +124,6 @@ ul {
 
 .tab:hover {
   color: var(--text);
-}
-
-/* Settings is about the Editor, not the page: it sits apart, at the far end. */
-.tab[data-tab="settings"] {
-  margin-left: auto;
 }
 
 .tab[data-current="true"] {
@@ -135,9 +172,10 @@ ul {
 
 /* The source message, when the key has one: an Editor should read words, not a hash. */
 [data-role="title"] {
-  font-size: 15px;
-  font-weight: 600;
-  line-height: 1.35;
+  font-family: var(--font-display);
+  font-size: 18px;
+  font-weight: 500;
+  line-height: 1.3;
   overflow-wrap: anywhere;
 }
 
@@ -354,7 +392,7 @@ code,
   height: var(--height-value);
   padding: 0 10px;
   border: 0;
-  background: var(--surface);
+  background-color: var(--surface);
   color: var(--text);
   font: inherit;
   font-size: var(--size-value);
@@ -414,15 +452,15 @@ code,
   height: var(--height-field);
   padding: 0 9px;
   border: 0;
-  background: var(--surface);
+  background-color: var(--surface);
   color: var(--text);
   font: inherit;
   font-size: var(--size-field);
 }
 
-/* A select draws its own arrow inside the padding box, so it gets a touch less. */
+/* Room on the right for the drawn arrow. */
 .field > select[data-role="control"] {
-  padding: 0 7px;
+  padding-right: 28px;
 }
 
 .field[data-type="textarea"] [data-role="field-label"] {
@@ -479,6 +517,27 @@ code,
   color: var(--warning-text);
 }
 
+/*
+ * The length count sits right under the translation it counts, quiet until the
+ * text runs over. Over is a warning, not an error: Save still works, because a
+ * string can rightly run long in one language and the Editor decides.
+ */
+.length {
+  margin: 0;
+  padding: 3px 10px 4px;
+  background: var(--surface);
+  color: var(--text-subtle);
+  font-size: var(--size-small);
+  font-variant-numeric: tabular-nums;
+  text-align: right;
+}
+
+.length[data-over="true"] {
+  border-top: 1px solid var(--warning-border);
+  background: var(--warning-tint);
+  color: var(--warning-text);
+}
+
 /* ------------------------------------------------------------------ */
 /* Controls outside a group                                            */
 /* ------------------------------------------------------------------ */
@@ -499,6 +558,19 @@ textarea {
 input,
 select {
   height: var(--control-height);
+}
+
+/*
+ * Chrome's own arrow sits flush with the right edge. Draw one instead, the
+ * same inset as the text, so a select reads like the other controls.
+ */
+select {
+  appearance: none;
+  padding-right: 28px;
+  background-image: var(--chevron);
+  background-repeat: no-repeat;
+  background-position: right 8px center;
+  background-size: 16px 16px;
 }
 
 textarea {
@@ -590,11 +662,9 @@ button:disabled {
 /* ------------------------------------------------------------------ */
 
 h3 {
-  color: var(--text-subtle);
-  font-size: var(--size-caption);
+  color: var(--text-muted);
+  font-size: var(--size-small);
   font-weight: 600;
-  letter-spacing: 0.06em;
-  text-transform: uppercase;
 }
 
 .used-on {
@@ -759,7 +829,7 @@ h3 {
   border: 0;
   border-left: 1px solid var(--border);
   border-radius: 0;
-  background: var(--surface-raised);
+  background-color: var(--surface-raised);
   color: var(--text-muted);
   font-size: var(--size-field);
 }
@@ -779,11 +849,9 @@ h3 {
 }
 
 [data-role="page-group-name"] {
-  color: var(--text-subtle);
-  font-size: var(--size-caption);
+  color: var(--text-muted);
+  font-size: var(--size-small);
   font-weight: 600;
-  letter-spacing: 0.06em;
-  text-transform: uppercase;
 }
 
 [data-role="page-group-count"] {
@@ -965,6 +1033,13 @@ h3 {
   padding: 14px var(--gutter) var(--gutter);
 }
 
+.settings-title {
+  margin-bottom: 14px;
+  font-family: var(--font-display);
+  font-size: 18px;
+  font-weight: 500;
+}
+
 .setting {
   margin: 0;
   padding: 0;
@@ -1111,7 +1186,7 @@ h3 {
 /*
  * Reaches a little past its own column: the row underneath may be the Current
  * Locale, whose focus ring stands outside the row's box and would otherwise
- * show as two violet slivers beside the open list.
+ * show as two accent slivers beside the open list.
  */
 .picker-body {
   position: absolute;
