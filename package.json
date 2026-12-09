@@ -1,6 +1,6 @@
 {
   "name": "@intl-tms/extension",
-  "version": "0.5.4",
+  "version": "0.5.5",
   "private": true,
   "description": "The Extension: edit a website's translations directly on the rendered page. A Host of @intl-tms/core.",
   "type": "module",
@@ -9,6 +9,8 @@
     "build": "node scripts/build.mjs",
     "package": "bash scripts/package.sh",
     "icons": "node scripts/icons.mjs",
+    "shots": "node scripts/screenshots.mjs",
+    "promos": "node scripts/promos.mjs",
     "build:e2e": "node scripts/build.mjs --e2e",
     "watch": "node scripts/build.mjs --watch",
     "typecheck": "tsc -p tsconfig.json --noEmit",

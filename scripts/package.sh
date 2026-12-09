@@ -4,7 +4,7 @@
 set -euo pipefail
 cd "$(dirname "$0")/.."
 node scripts/build.mjs
-version=$(node -p "require('./static/manifest.json').version")
+version=$(node -p "require('./dist/manifest.json').version")
 mkdir -p dist/releases
 zip="releases/intl-tms-$version.zip"
 rm -f "dist/$zip"
