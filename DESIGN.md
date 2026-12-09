@@ -279,7 +279,9 @@ Four colours carry meaning, and nothing else does:
   Spent on one thing at a time.
 - **Danger** — only what stops a save: `requiredErrors`, `tagErrors`. Not
   "empty".
-- **Warning** — only `conflicts`.
+- **Warning** — `conflicts`, and a translation over the length limit the
+  website gives (`valueField.maxLengthField`). Over the limit never blocks
+  Save, so it is not Danger.
 - **Success** — only a finished save.
 
 **Colour is never the only signal.** Every coloured state carries a word, and

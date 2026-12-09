@@ -111,6 +111,9 @@ export const PANEL = {
   requiredMarkLabel: "required",
   /** A Read-only Field the website has no value for. */
   emptyValue: "—",
+  /** Under a translation the website gives a length limit. Over it, Save still works: the Editor decides. */
+  lengthCount: (count: number, limit: number) => `${count} / ${limit} characters`,
+  lengthOver: (count: number, limit: number) => `${count} / ${limit} characters, ${count - limit} over the limit`,
   valueLabel: (language: string) => `${language} translation`,
   fieldLabel: (language: string, label: string) => `${language} ${label}`,
   hintRequired: (locales: readonly string[]) => `Required field empty in hidden locale(s): ${list(locales)}`,

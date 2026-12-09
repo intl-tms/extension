@@ -517,6 +517,27 @@ code,
   color: var(--warning-text);
 }
 
+/*
+ * The length count sits right under the translation it counts, quiet until the
+ * text runs over. Over is a warning, not an error: Save still works, because a
+ * string can rightly run long in one language and the Editor decides.
+ */
+.length {
+  margin: 0;
+  padding: 3px 10px 4px;
+  background: var(--surface);
+  color: var(--text-subtle);
+  font-size: var(--size-small);
+  font-variant-numeric: tabular-nums;
+  text-align: right;
+}
+
+.length[data-over="true"] {
+  border-top: 1px solid var(--warning-border);
+  background: var(--warning-tint);
+  color: var(--warning-text);
+}
+
 /* ------------------------------------------------------------------ */
 /* Controls outside a group                                            */
 /* ------------------------------------------------------------------ */

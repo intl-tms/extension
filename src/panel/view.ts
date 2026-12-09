@@ -23,6 +23,7 @@ import type { PageMarker } from "../shared/protocol.js";
 import { DIAGNOSTICS, PAGE, PANEL, PRODUCT, SETTINGS, TABS } from "../shared/strings.js";
 import { THEMES, type Theme, type ThemeSetting } from "../shared/theme.js";
 import type { PanelCallbacks, PanelDriver } from "./controller.js";
+import { characterCount, lengthLimit } from "./length.js";
 import { createLog, type Log } from "./log.js";
 
 /** What {@link createPanelView} is built from. */
@@ -714,8 +715,10 @@ export function createPanelView(options: PanelViewOptions): PanelDriver {
     // Always rendered, hidden while empty, so they can be filled and cleared in place without rebuilding the row.
     const tagError = note("tag-error", VALUE, "note");
     const valueConflict = note("conflict", VALUE, "note");
-    describe(value, tagError, valueConflict);
-    group.append(value, tagError, valueConflict);
+    // Filled by the guard on every keystroke; shown only on a row the website gives a limit.
+    const length = note("length", VALUE, "length");
+    describe(value, tagError, valueConflict, length);
+    group.append(value, length, tagError, valueConflict);
 
     for (const field of state.schema?.fields ?? []) {
       const label = field.label ?? field.name;
@@ -846,6 +849,16 @@ export function createPanelView(options: PanelViewOptions): PanelDriver {
             : "";
           item.hidden = !conflicting;
         }
+      }
+      const length = row.querySelector<HTMLElement>('[data-role="length"]');
+      if (length !== null) {
+        const draft = state.draft[locale];
+        const limit = lengthLimit(state.schema, draft);
+        const count = characterCount(fieldText(draft?.[VALUE]));
+        const over = limit !== undefined && count > limit;
+        length.hidden = limit === undefined;
+        length.textContent = limit === undefined ? "" : over ? PANEL.lengthOver(count, limit) : PANEL.lengthCount(count, limit);
+        length.dataset.over = String(over);
       }
       for (const control of row.querySelectorAll<HTMLElement>('[data-role="control"]')) {
         if (invalid.has(control.dataset.column ?? "")) control.setAttribute("aria-invalid", "true");
