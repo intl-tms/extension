@@ -1,7 +1,7 @@
 import tseslint from "typescript-eslint";
 
 export default tseslint.config(
-  { ignores: ["dist", "dist-e2e", "node_modules", "specs", "test-results"] },
+  { ignores: [".preview", "dist", "dist-e2e", "node_modules", "specs", "test-results"] },
   ...tseslint.configs.recommended,
   {
     files: ["**/*.ts"],
