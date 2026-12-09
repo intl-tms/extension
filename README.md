@@ -1,10 +1,8 @@
 # Intl TMS — the Extension
 
-> [!WARNING]
-> **Under active development. Do not use in production.**
+> [!NOTE]
 > The Extension holds no credential: a website decides who may edit through
 > its own login for Editors and the `authorize` check its developers build.
-> Use the Extension on local and test websites only.
 
 Documentation: <https://intl-tms.github.io/> ·
 Privacy: <https://intl-tms.github.io/privacy>
