@@ -1,6 +1,7 @@
 import type { HiddenItem } from "@intl-tms/core/tools";
 import {
   dispatch,
+  failedHistory,
   failedSave,
   message,
   parseFor,
@@ -60,7 +61,7 @@ export interface RelayPorts {
 export interface Relay {
   /**
    * Handles one message. Returns whether a reply is pending: true only for
-   * panel-ready and save, each of which is then answered exactly once.
+   * panel-ready, save and history, each of which is then answered exactly once.
    */
   handle(raw: unknown, sender: Sender, reply: (result: unknown) => void): boolean;
   /** A tab closed: its stash is dropped. */
@@ -238,7 +239,7 @@ export function createRelay(ports: RelayPorts): Relay {
       return false;
     }
     if (incoming === undefined) return false;
-    const isCommand = incoming.kind === "save" || incoming.kind === "navigate" || incoming.kind === "flash" || incoming.kind === "open-marker" || incoming.kind === "panel-ready";
+    const isCommand = incoming.kind === "save" || incoming.kind === "history" || incoming.kind === "navigate" || incoming.kind === "flash" || incoming.kind === "open-marker" || incoming.kind === "panel-ready";
     // A Page Host can never issue a command, and an extension page never announces.
     if (isCommand !== sender.extension) return false;
 
@@ -293,6 +294,7 @@ export function createRelay(ports: RelayPorts): Relay {
               languages: config.languages ?? [],
               schema: config.schema ?? null,
               ...(config.sourceLocale === undefined ? {} : { sourceLocale: config.sourceLocale }),
+              ...(config.capabilities === undefined ? {} : { capabilities: config.capabilities }),
             };
             if (sender.site !== undefined) {
               slices.sites[sender.site] = slice;
@@ -394,6 +396,21 @@ export function createRelay(ports: RelayPorts): Relay {
                 answer(await ports.sendToTab(tab, message("page", "save", save.payload)));
               },
               (error) => answer(failedSave(textOf(error))),
+            );
+            return true;
+          },
+          history: (read) => {
+            afterRestore(
+              async () => {
+                // To the tab whose translation the panel shows, like a save.
+                const tab = read.tab ?? stash.selectionTab;
+                if (tab === null || stash.tabs[tab]?.selection === undefined) {
+                  answer(failedHistory("no-selection"));
+                  return;
+                }
+                answer(await ports.sendToTab(tab, message("page", "history", read.payload)));
+              },
+              (error) => answer(failedHistory(textOf(error))),
             );
             return true;
           },

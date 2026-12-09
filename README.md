@@ -101,6 +101,15 @@ Under the languages, **Used on** lists the other pages where this text has been
 seen. Click a page to go there. A page on a different website opens in a new
 tab.
 
+### History
+
+When the website keeps a history of its translations, **History** appears under
+**Used on**. Open it to see every earlier version of the text, newest first,
+with when it was saved and, if the website says, by whom. **Show older** loads
+more. **Restore** puts a version back into the draft; nothing is saved until you
+click **Save all**, and **Cancel** takes it back. A website that keeps no
+history shows no History section.
+
 ### Switch it off
 
 Click the **Intl TMS** icon and click **Off**. The outlines disappear at once.

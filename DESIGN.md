@@ -33,6 +33,12 @@ about a Locale:
 Nine. Anything a mockup or a rule adds beyond these is an invention, and the
 reason this document opens with the list.
 
+**History is the website's record, not a signal about a row.** The History
+section lists what the website's `history` hook returned: per entry a language,
+a time, the columns, and an author only when the entry names one (`by`). It
+says nothing about the current row, and the panel never infers an author or a
+version from anything else.
+
 Two consequences worth stating, because both have been got wrong:
 
 - **The Source Locale is editable.** It is the Locale whose wording lives in

@@ -127,6 +127,18 @@ export const PANEL = {
   usedOnNone: "No other pages recorded yet.",
   usedOnCount: (count: number) => `×${count}`,
   usedOnNewTab: "↗ new tab",
+  /** History: what the website recorded. Nothing here is claimed unless the website says it. */
+  historyTitle: "History",
+  historyLoading: "Loading…",
+  historyFailed: "Couldn’t load history",
+  historyRetry: "Try again",
+  historyNone: "No changes recorded yet.",
+  historyBy: (name: string) => `by ${name}`,
+  historyRestore: "Restore",
+  historyRestoreLabel: (language: string, when: string) => `Put the ${language} version from ${when} into the draft`,
+  historyMore: "Show older",
+  historyMoreFailed: "Couldn’t load older changes. Try again",
+  historyFieldsJoin: " · ",
   hiddenTooltip: (attribute: string, key: string) => `${attribute} · ${key}`,
 } as const;
 
@@ -147,6 +159,8 @@ export const DIAGNOSTICS = {
   values: (key: string, locales: readonly string[]) => `${key} -> ${locales.length > 0 ? list(locales) : "(no stored rows)"}`,
   valuesFailed: (key: string) => `${key} READ FAILED -- the panel is showing the on-page value only`,
   saveSent: (key: string) => `PUT ${key}`,
+  history: (key: string, count: number) => `${key} -> ${count} ${count === 1 ? "entry" : "entries"}`,
+  historyFailed: (key: string) => `${key} HISTORY FAILED`,
   saved: "saved",
   refused: "refused: changed elsewhere",
   failed: "FAILED",

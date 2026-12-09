@@ -157,6 +157,19 @@ test("EE10–EE12 a save after the Worker was stopped succeeds, handled by a Wor
   expect(states.slice(stoppedAt)).toContain("running");
 });
 
+test("EH1 History lists the saves, newest first, and Restore puts one back into the draft without saving", async () => {
+  const history = panel.locator('[data-role="history"]');
+  await history.locator('[data-role="history-title"]').click();
+  const values = history.locator('[data-role="history-value"]');
+  await expect(values).toHaveText(["Deploy tonight", "Deploy today"]);
+  await history.locator('[data-role="history-restore"]').nth(1).click();
+  await expect(control("en")).toHaveValue("Deploy today");
+  expect(await site.stored("hero.title")).toBe("Deploy tonight");
+  // Leave the draft as it was for the tests that follow.
+  await panel.locator('[data-role="cancel"]').click();
+  await history.locator('[data-role="history-title"]').click();
+});
+
 test("EE13 an element with a marked attribute added to the page appears in Hidden on this page", async () => {
   await page.evaluate(async () => {
     const catalog = (await (await fetch("/catalog.json")).json()) as { icon: { close: string } };

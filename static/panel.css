@@ -721,6 +721,65 @@ h3 {
   font-size: var(--size-caption);
 }
 
+/* History: closed until asked for, then one quiet entry per change. */
+.history {
+  margin-top: 18px;
+}
+
+[data-role="history-title"] {
+  color: var(--text-muted);
+  font-size: var(--size-small);
+  font-weight: 600;
+  cursor: pointer;
+}
+
+[data-role="history-body"] {
+  margin-top: 4px;
+}
+
+[data-role="history-list"] {
+  max-height: 240px;
+  overflow-y: auto;
+}
+
+[data-role="history-item"] {
+  padding: 6px;
+  border-radius: var(--radius-control);
+}
+
+[data-role="history-item"]:hover {
+  background: var(--surface-raised);
+}
+
+[data-role="history-language"] {
+  font-size: var(--size-small);
+  font-weight: 600;
+}
+
+[data-role="history-time"],
+[data-role="history-by"],
+[data-role="history-fields"],
+[data-role="history-state"] {
+  color: var(--text-subtle);
+  font-size: var(--size-caption);
+}
+
+[data-role="history-value"] {
+  margin: 2px 0;
+  white-space: pre-wrap;
+  overflow-wrap: anywhere;
+}
+
+[data-role="history-value"][data-empty="true"] {
+  color: var(--text-subtle);
+}
+
+[data-role="history-restore"],
+[data-role="history-more"],
+[data-role="history-retry"] {
+  margin-top: 4px;
+}
+
 /* ------------------------------------------------------------------ */
 /* The Page list                                                       */
 /* ------------------------------------------------------------------ */

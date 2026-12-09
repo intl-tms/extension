@@ -1,4 +1,5 @@
-import type { PanelConfig, PanelWrite, PersistOutcome } from "@intl-tms/core/tools";
+import type { HistoryLoad, PanelConfig, PanelWrite, PersistOutcome } from "@intl-tms/core/tools";
+import type { HistoryQuery } from "@intl-tms/core";
 import { vi } from "vitest";
 import { createLog } from "../../src/panel/log.js";
 import { createPanelView, type PanelViewOptions } from "../../src/panel/view.js";
@@ -46,7 +47,7 @@ export function panel(setup: PanelSetup = {}) {
     }
     return { ok: true, results: Object.fromEntries(Object.keys(writes).map((locale) => [locale, { ok: true, status: 200 }])) };
   });
-  const callbacks = { save, navigate: vi.fn(), flash: vi.fn(), openMarker: vi.fn() };
+  const callbacks = { save, history: vi.fn(async (_key: string, _query: HistoryQuery): Promise<HistoryLoad | undefined> => undefined), navigate: vi.fn(), flash: vi.fn(), openMarker: vi.fn() };
   const log = createLog({ now: () => new Date(2026, 0, 10, 9, 5, 3) });
   const driver = createPanelView({ callbacks, container, log, now: () => NOW, ...setup.view });
   if (setup.config !== false) driver.setConfig(setup.config ?? CONFIG);

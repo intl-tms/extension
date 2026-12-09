@@ -11,7 +11,7 @@ import {
   type Found,
   type RequestFn,
 } from "@intl-tms/core/tools";
-import { dispatch, failedSave, message, parseFor, type ConfigSlice, type Kind, type Message, type PageMarker, type PageStatus, type Payloads } from "../shared/protocol.js";
+import { dispatch, failedHistory, failedSave, message, parseFor, type ConfigSlice, type Kind, type Message, type PageMarker, type PageStatus, type Payloads } from "../shared/protocol.js";
 import type { SignInStatus } from "../shared/sign-in.js";
 import { readSettings } from "../shared/storage.js";
 import { CONFIG_REASONS, CONSOLE } from "../shared/strings.js";
@@ -431,6 +431,7 @@ export function createPageHost(options: PageHostOptions): PageHost {
       languages: [...served.locales],
       schema: served.schema ?? null,
       ...(served.sourceLocale === undefined ? {} : { sourceLocale: served.sourceLocale }),
+      capabilities: [...served.capabilities],
     };
   }
 
@@ -560,6 +561,23 @@ export function createPageHost(options: PageHostOptions): PageHost {
     }
   }
 
+  async function history(payload: Payloads["history"], reply: (result: unknown) => void): Promise<void> {
+    const answer = (result: unknown) => {
+      try {
+        reply(result);
+      } catch {
+        // The channel closed.
+      }
+    };
+    // With edit mode off the page reads nothing from the website on the panel's behalf.
+    if (!active) return answer(failedHistory("edit mode is off"));
+    try {
+      answer(await client.readHistory(payload.key, payload.query ?? {}));
+    } catch (error) {
+      answer(failedHistory(`internal: ${textOf(error)}`));
+    }
+  }
+
   function navigate(url: string): void {
     // Checked immediately before navigating, whatever was checked earlier.
     if (!active || !isHttpUrl(url)) return;
@@ -578,6 +596,10 @@ export function createPageHost(options: PageHostOptions): PageHost {
         {
           save: ({ payload }) => {
             void save(payload.key, payload.values, reply);
+            return true;
+          },
+          history: ({ payload }) => {
+            void history(payload, reply);
             return true;
           },
           navigate: ({ payload }) => {

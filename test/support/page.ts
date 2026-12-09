@@ -1,4 +1,4 @@
-import { createHandler, createMemoryAdapter, encode, resolveConfig, TOGGLE_COOKIE_NAME, type Authorize, type ConfigInput } from "@intl-tms/core";
+import { createHandler, createMemoryAdapter, encode, resolveConfig, TOGGLE_COOKIE_NAME, type Authorize, type ConfigInput, type HandlerOptions } from "@intl-tms/core";
 import type { RequestFn } from "@intl-tms/core/tools";
 import { vi } from "vitest";
 import { createPageHost, type PageHostOptions } from "../../src/page/page-host.js";
@@ -65,6 +65,8 @@ export interface BootOptions {
   request?: RequestFn;
   /** The website's authorization check. Defaults to allowing everyone. */
   authorize?: Authorize;
+  /** The website's history hook. Without it the website serves no history. */
+  history?: HandlerOptions<never>["history"];
   origin?: string;
   host?: Partial<PageHostOptions>;
   /** A reload of an earlier page: the tab's session storage and cookies carry over. */
@@ -82,7 +84,7 @@ export function boot(options: BootOptions = {}) {
 
   const config = resolveConfig({ locales: ["en", "da"], basePath: BASE, sourceLocale: "en", ...(options.config || {}) } as ConfigInput);
   const adapter = createMemoryAdapter();
-  const handler = createHandler({ config, adapter, authorize: options.authorize ?? (() => true), onError: () => undefined });
+  const handler = createHandler({ config, adapter, authorize: options.authorize ?? (() => true), onError: () => undefined, ...(options.history === undefined ? {} : { history: options.history }) });
   const requests: { url: string; method: string; body?: unknown; credentials?: RequestCredentials }[] = [];
   /** Per-path overrides: a function answering instead of the website. */
   const overrides: { match: (url: string, method: string) => boolean; answer: RequestFn }[] = [];

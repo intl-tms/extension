@@ -17,6 +17,14 @@ export interface ConfigSlice {
   languages: string[];
   schema: SchemaDef | null;
   sourceLocale?: string;
+  /** What the website serves, such as `history`. Absent from a slice stored by an older version. */
+  capabilities?: string[];
+}
+
+/** What a history read asks for: one Locale, and where the previous page ended. Both optional. */
+export interface HistoryQueryPayload {
+  locale?: string;
+  cursor?: string;
 }
 
 /** The translation the Editor is editing, as stashed by the Worker and as the reply to panel-ready. */
@@ -93,6 +101,8 @@ export interface Payloads {
   "panel-ready": Record<string, never>;
   /** Save a key's writes per Locale. Replied to with a save result. `values` defaults to no writes. */
   save: { key: string; values?: Record<string, LocaleWrite> };
+  /** Read one page of a key's history from the website. Replied to with a history read result. */
+  history: { key: string; query?: HistoryQueryPayload };
   /** Send the page to an address. */
   navigate: { url: string };
   /** Find a Marker on the page, by its stable identity: flash a Hidden one, bring a visible one into view. */
@@ -129,12 +139,13 @@ export const RECEIVES = {
     "status-changed",
     "panel-ready",
     "save",
+    "history",
     "navigate",
     "flash",
     "open-marker",
   ],
   panel: ["selection-opened", "values-loaded", "usage-loaded", "config-loaded", "hidden-changed", "page-markers", "sign-in-changed"],
-  page: ["save", "navigate", "flash", "open-marker"],
+  page: ["save", "history", "navigate", "flash", "open-marker"],
 } as const satisfies Record<Destination, readonly Kind[]>;
 
 /** The kinds a context receives. */
@@ -189,6 +200,9 @@ const VALID: { [K in Kind]: (payload: Loose) => boolean } = {
   "sign-in-changed": (p) => optional(p.status, isObject),
   "panel-ready": () => true,
   save: (p) => hasKey(p) && optional(p.values, isObject),
+  history: (p) =>
+    hasKey(p) &&
+    optional(p.query, (query) => isObject(query) && optional(query.locale, (locale) => typeof locale === "string") && optional(query.cursor, (cursor) => typeof cursor === "string")),
   // The address ends in a navigation of the page, where a script-scheme address would run code.
   navigate: (p) => typeof p.url === "string" && isHttpUrl(p.url),
   flash: hasId,
@@ -211,6 +225,11 @@ export function parseFor<D extends Destination>(to: D, raw: unknown): MessageFor
     site: typeof raw.site === "string" ? raw.site : undefined,
     selection: typeof raw.selection === "string" ? raw.selection : undefined,
   }) as MessageFor<D>;
+}
+
+/** A history read that failed as a whole: nothing was read. */
+export function failedHistory(reason: string): { entries: never[]; error: true; configured: true; failure: { class: "unknown"; reason: string } } {
+  return { entries: [], error: true, configured: true, failure: { class: "unknown", reason } };
 }
 
 /** A save that failed as a whole: no Locale was written. */

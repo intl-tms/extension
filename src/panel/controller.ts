@@ -1,6 +1,6 @@
-import { isHttpUrl } from "@intl-tms/core/tools";
-import type { HiddenItem, PanelConfig, PanelWrite, PersistOutcome } from "@intl-tms/core/tools";
-import type { Usage, ValuesEnvelope } from "@intl-tms/core";
+import { isHttpUrl, readHistoryEntry } from "@intl-tms/core/tools";
+import type { HiddenItem, HistoryLoad, PanelConfig, PanelWrite, PersistOutcome } from "@intl-tms/core/tools";
+import type { HistoryEntry, HistoryQuery, Usage, ValuesEnvelope } from "@intl-tms/core";
 import { dispatch, message, parseFor, type Kind, type Message, type PageMarker, type Payloads } from "../shared/protocol.js";
 import { readSignInStatus, type SignInStatus } from "../shared/sign-in.js";
 
@@ -21,6 +21,12 @@ export interface PanelDriver {
 export interface PanelCallbacks {
   /** Saves a key's writes. Resolves with the result, or with nothing when there was no answer at all. Never rejects. */
   save(key: string, writes: Record<string, PanelWrite>): Promise<PersistOutcome | undefined>;
+  /**
+   * Reads one page of a key's history from the website, through the page.
+   * Resolves with the page, or with nothing when there was no answer at all.
+   * Never rejects.
+   */
+  history(key: string, query: HistoryQuery): Promise<HistoryLoad | undefined>;
   /** Goes to a "Used on" address. */
   navigate(url: string): void;
   /** Finds a Marker on the page: flashes a Hidden one, brings a visible one into view. */
@@ -99,6 +105,7 @@ export function createController(ports: ControllerPorts): Controller {
               locales: payload.config?.languages ?? [],
               schema: payload.config?.schema ?? undefined,
               sourceLocale: payload.config?.sourceLocale,
+              capabilities: Array.isArray(payload.config?.capabilities) ? payload.config.capabilities.filter((name) => typeof name === "string") : [],
             }),
           "hidden-changed": ({ payload, tab }) => {
             hiddenTab = tab;
@@ -142,6 +149,22 @@ export function createController(ports: ControllerPorts): Controller {
         }
         if (!isObject(reply) || typeof reply.ok !== "boolean" || !isObject(reply.results)) return undefined;
         return reply as unknown as PersistOutcome;
+      },
+      async history(key, query) {
+        let reply: unknown;
+        try {
+          reply = await send("history", { key, query }, selectionTab);
+        } catch {
+          return undefined;
+        }
+        if (!isObject(reply) || !Array.isArray(reply.entries)) return undefined;
+        // The page already checked what the website said; what crosses into the panel is checked again.
+        const entries = reply.entries.map(readHistoryEntry).filter((entry): entry is HistoryEntry => typeof entry !== "string");
+        return {
+          entries,
+          ...(typeof reply.next === "string" && reply.next !== "" ? { next: reply.next } : {}),
+          error: reply.error === true,
+        };
       },
       navigate(url) {
         if (!isHttpUrl(url)) return;

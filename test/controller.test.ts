@@ -73,19 +73,19 @@ describe("controller: inbound messages", () => {
   it("CT6 config-loaded sets those Locales", () => {
     const { calls, push } = setup();
     push("config-loaded", { config: { languages: ["en", "da"], schema: { valueField: { type: "textarea" } }, sourceLocale: "en" } });
-    expect(calls).toEqual([["setConfig", { locales: ["en", "da"], schema: { valueField: { type: "textarea" } }, sourceLocale: "en" }]]);
+    expect(calls).toEqual([["setConfig", { locales: ["en", "da"], schema: { valueField: { type: "textarea" } }, sourceLocale: "en", capabilities: [] }]]);
   });
 
   it("an explicit no-Schema reaches the driver as no Schema", () => {
     const { calls, push } = setup();
     push("config-loaded", { config: { languages: ["en"], schema: null } });
-    expect(calls).toEqual([["setConfig", { locales: ["en"], schema: undefined, sourceLocale: undefined }]]);
+    expect(calls).toEqual([["setConfig", { locales: ["en"], schema: undefined, sourceLocale: undefined, capabilities: [] }]]);
   });
 
   it("CT7 config-loaded with no configuration gives an empty Locale list", () => {
     const { calls, push } = setup();
     push("config-loaded", {});
-    expect(calls).toEqual([["setConfig", { locales: [], schema: undefined, sourceLocale: undefined }]]);
+    expect(calls).toEqual([["setConfig", { locales: [], schema: undefined, sourceLocale: undefined, capabilities: [] }]]);
   });
 
   it("CT8 hidden-changed sets those items", () => {

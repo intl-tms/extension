@@ -275,3 +275,26 @@ was chosen and why.
 - **End to end**, `e2e/sign-in.spec.ts` runs against a fixture website with a
   login for Editors. The test browser never hides a background tab, so the
   test sends the page the `visibilitychange` a real tab switch would.
+
+## History (H)
+
+- **A `history` command, panel → Worker → page, answered like a save.** The
+  panel names the key and its query (`locale`, `cursor`); the Worker forwards
+  it to the tab of the Selection (or the tab the panel names) and relays the
+  page's answer unchanged; the page reads it with the Core client, so the
+  request carries the page's own cookies like every other read. Only an
+  extension page may send it. With nothing selected, an unreachable tab, or
+  edit mode off, the answer is an error, never silence.
+- **The configuration slice carries `capabilities`.** The panel offers History
+  only when the website serves it. A slice stored by an older version has
+  none, and so shows no History until the page reports its configuration
+  again.
+- **Entries are checked again where they enter the panel**, with the Core's
+  `readHistoryEntry`, although the page's client already checked them: the
+  panel trusts nothing that crossed a message boundary.
+- **The section is the Core's**, ported: closed until opened, loaded on
+  demand, reloaded after a save, Restore into the draft only. See the Core's
+  DECISIONS.md, History (H).
+- **Linked to the sibling Core** until the Core with history is released, as
+  the demo app is.
+

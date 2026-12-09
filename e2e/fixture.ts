@@ -1,6 +1,6 @@
 import { createServer, type Server } from "node:http";
 import type { AddressInfo } from "node:net";
-import { createHandler, createMemoryAdapter, isEditingRequest, markCatalog, resolveConfig, sessionCheck, TOGGLE_COOKIE_NAME, TOGGLE_ON_VALUE, type Authorize } from "@intl-tms/core";
+import { createHandler, createMemoryAdapter, isEditingRequest, markCatalog, resolveConfig, sessionCheck, TOGGLE_COOKIE_NAME, TOGGLE_ON_VALUE, type Authorize, type HistoryEntry } from "@intl-tms/core";
 
 /**
  * A minimal website built on the real Core server: it marks its Catalog when
@@ -41,7 +41,17 @@ const ACCOUNTS: Record<string, { id: string; name: string; editor: boolean }> = 
 export const HELP = { unauthenticated: "Sign in with your company account.", forbidden: "Ask IT for the Editor role." };
 
 export async function startFixture(options: { alwaysMarked?: boolean; login?: boolean } = {}): Promise<Fixture> {
-  const adapter = createMemoryAdapter();
+  const memory = createMemoryAdapter();
+  // The website keeps every save as a revision, newest last, and serves them as history.
+  const revisions: (HistoryEntry & { key: string })[] = [];
+  const adapter: typeof memory = {
+    ...memory,
+    saveValue: async (key, write, context) => {
+      await memory.saveValue(key, write, context);
+      const row = (await memory.getValues(key))[write.locale];
+      revisions.push({ key, id: String(revisions.length + 1), locale: write.locale, value: String(row?.value ?? ""), at: new Date().toISOString(), ...(context?.identity ? { by: context.identity } : {}) });
+    },
+  };
   const mounted: { handler?: ReturnType<typeof createHandler> } = {};
   let origin = "";
   // A login for Editors: sessions by identifier, in a cookie scripts cannot read.
@@ -122,7 +132,12 @@ export async function startFixture(options: { alwaysMarked?: boolean; login?: bo
   // The browser reaches it as localhost, the one host the test build is granted.
   origin = `http://localhost:${(server.address() as AddressInfo).port}`;
   const config = resolveConfig({ locales: ["en", "da"], basePath: `${origin}/api/tms`, sourceLocale: "en" });
-  mounted.handler = createHandler({ config, adapter, authorize });
+  mounted.handler = createHandler({
+    config,
+    adapter,
+    authorize,
+    history: (key, { locale }) => ({ entries: revisions.filter((entry) => entry.key === key && (locale === undefined || entry.locale === locale)).reverse() }),
+  });
   // The rich message is stored, so the panel loads it whole instead of the first text node on the page.
   await adapter.saveValue("rich.text", { locale: "en", value: DEFAULTS.rich.text });
 
