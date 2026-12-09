@@ -14,12 +14,12 @@
   </defs>
   <g clip-path="url(#frame)">
     <!-- The ground, left as a thin bezel so the page fills the tile. -->
-    <rect width="128" height="128" fill="#0e2a52" />
-    <rect x="6" y="8" width="116" height="112" rx="19" fill="#ffffff" />
-    <!-- Three lines of text. The text itself is never blue; the outline is. -->
-    <rect x="22" y="28" width="62" height="9" rx="4.5" fill="#aeb6c2" />
-    <rect x="17" y="47" width="94" height="31" rx="9" fill="none" stroke="#1a66d6" stroke-width="6" />
-    <rect x="26" y="58" width="70" height="9" rx="4.5" fill="#aeb6c2" />
-    <rect x="22" y="88" width="46" height="9" rx="4.5" fill="#aeb6c2" />
+    <rect width="128" height="128" fill="#322828" />
+    <rect x="6" y="8" width="116" height="112" rx="19" fill="#fbf8f4" />
+    <!-- Three lines of text. The text itself is never walnut; the outline is. -->
+    <rect x="22" y="28" width="62" height="9" rx="4.5" fill="#cbbdac" />
+    <rect x="17" y="47" width="94" height="31" rx="9" fill="none" stroke="#7a5f45" stroke-width="6" />
+    <rect x="26" y="58" width="70" height="9" rx="4.5" fill="#cbbdac" />
+    <rect x="22" y="88" width="46" height="9" rx="4.5" fill="#cbbdac" />
   </g>
 </svg>

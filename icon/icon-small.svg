@@ -12,9 +12,9 @@
     <clipPath id="frame"><rect width="128" height="128" rx="26" /></clipPath>
   </defs>
   <g clip-path="url(#frame)">
-    <rect width="128" height="128" fill="#0e2a52" />
-    <rect x="6" y="8" width="116" height="112" rx="19" fill="#ffffff" />
-    <rect x="24" y="28" width="54" height="11" rx="5.5" fill="#aeb6c2" />
-    <rect x="20" y="54" width="88" height="38" rx="11" fill="none" stroke="#1a66d6" stroke-width="11" />
+    <rect width="128" height="128" fill="#322828" />
+    <rect x="6" y="8" width="116" height="112" rx="19" fill="#fbf8f4" />
+    <rect x="24" y="28" width="54" height="11" rx="5.5" fill="#cbbdac" />
+    <rect x="20" y="54" width="88" height="38" rx="11" fill="none" stroke="#7a5f45" stroke-width="11" />
   </g>
 </svg>
