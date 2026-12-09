@@ -2,53 +2,55 @@
 :root {
   color-scheme: light;
 
-  /* Ground */
-  --surface: #ffffff;
-  --surface-raised: #fafafa;
-  --surface-sunken: #f4f4f5;
-  --surface-inverse: #18181b;
+  /* Ground: chalk and stone, warm rather than grey. */
+  --surface: #fbf8f4;
+  --surface-raised: #f5efe7;
+  --surface-sunken: #ece4d8;
+  --surface-inverse: #322828;
 
   /* A hairline inside a group; the border a group itself carries. The second
      is darker on purpose: a box around an input is an affordance and needs
      3:1 against its ground (WCAG 1.4.11). */
-  --border: #e4e4e7;
-  --border-input: #d4d4d8;
+  --border: #e4dacd;
+  --border-input: #928575;
 
   /* Text. --text-subtle is the lightest grey allowed on text, and holds 4.5:1
      on every surface above, --surface-sunken included. */
-  --text: #18181b;
-  --text-muted: #52525b;
-  --text-subtle: #6b6b75;
-  --text-inverse: #fafafa;
+  --text: #322828;
+  --text-muted: #5c4f48;
+  --text-subtle: #6e6058;
+  --text-inverse: #fbf8f4;
 
-  /* The one primary action. Near-black, not the accent. */
-  --primary: #18181b;
-  --primary-text: #fafafa;
+  /* The one primary action. Coffee-black, not the accent. */
+  --primary: #322828;
+  --primary-text: #fbf8f4;
 
-  /* The single accent: focus, the Locale on the page, the outline on a website. */
-  --accent: #8b5cf6;
-  --accent-strong: #5b21b6;
-  --accent-tint: #f5f3ff;
-  --accent-ring: #ede9fe;
-  --accent-border: #a78bfa;
+  /* The single accent, walnut: focus, the Locale on the page. */
+  --accent: #7a5f45;
+  --accent-strong: #4f3d2e;
+  --accent-tint: #f1e8dc;
+  --accent-ring: #e6d9c7;
+  --accent-border: #b59c82;
 
-  /* Only what stops a save. */
-  --danger: #dc2626;
-  --danger-text: #991b1b;
-  --danger-tint: #fef2f2;
-  --danger-border: #fca5a5;
+  /* Only what stops a save. Rust, not signal red. */
+  --danger: #b03a26;
+  --danger-text: #8a2a1b;
+  --danger-tint: #f8e9e3;
+  --danger-border: #e2b2a5;
 
-  /* Only a Write conflict. */
-  --warning: #ca8a04;
-  --warning-text: #854d0e;
-  --warning-tint: #fefce8;
-  --warning-border: #fde68a;
+  /* Only a Write conflict. Ochre. */
+  --warning: #a6761a;
+  --warning-text: #6f4f0f;
+  --warning-tint: #f7efdc;
+  --warning-border: #e3cf98;
 
-  /* Only a finished save. */
-  --success: #16a34a;
-  --success-text: #15803d;
+  /* Only a finished save. Moss. */
+  --success: #4d7a3c;
+  --success-text: #3d6430;
 
   --font-ui: Inter, system-ui, -apple-system, "Segoe UI", sans-serif;
+  /* The one serif: the product name and the text a key is about. Local faces only: the panel loads nothing. */
+  --font-display: "Iowan Old Style", Charter, "Bitstream Charter", "Sitka Text", Cambria, Georgia, serif;
   --font-mono: ui-monospace, "SF Mono", Menlo, Consolas, monospace;
 
   --size-value: 14px;
@@ -63,15 +65,15 @@
   --height-readonly: 28px;
   --label-addon: 86px;
 
-  --radius-group: 8px;
-  --radius-control: 6px;
+  --radius-group: 6px;
+  --radius-control: 4px;
   --radius-pill: 999px;
 
   --gutter: 14px;
   --ring: 3px;
 
   /* The only shadow in the panel: what the language picker floats on. */
-  --shadow-popover: 0 8px 24px rgb(0 0 0 / 0.18);
+  --shadow-popover: 0 8px 24px rgb(50 40 40 / 0.16);
 }
 
 /* The Editor's theme, resolved by script to "light" or "dark" (src/shared/theme.ts):
@@ -79,41 +81,43 @@
 :root[data-theme="dark"] {
   color-scheme: dark;
 
-  --surface: #17171a;
-  --surface-raised: #1f1f23;
-  --surface-sunken: #27272a;
-  --surface-inverse: #09090b;
+  /* Coffee, not black: the dark theme keeps the light one's warmth. */
+  --surface: #1e1a18;
+  --surface-raised: #26211f;
+  --surface-sunken: #2f2926;
+  --surface-inverse: #141110;
 
-  --border: #35353c;
-  --border-input: #55555d;
+  --border: #3b3330;
+  --border-input: #7d7069;
 
-  --text: #f4f4f5;
-  --text-muted: #b4b4bd;
-  --text-subtle: #9a9aa4;
-  --text-inverse: #18181b;
+  --text: #f2ebe3;
+  --text-muted: #cbbfb4;
+  --text-subtle: #a8998d;
+  --text-inverse: #322828;
 
   /* Inverted with the ground: the primary action stays the highest contrast thing on screen. */
-  --primary: #f4f4f5;
-  --primary-text: #18181b;
+  --primary: #f2ebe3;
+  --primary-text: #322828;
 
-  --accent: #a78bfa;
-  --accent-strong: #c4b5fd;
-  --accent-tint: #2a1f4d;
-  --accent-ring: #3b2d6b;
-  --accent-border: #7c5cf0;
+  /* Oak, lighter than walnut so it reads on coffee. */
+  --accent: #c8a582;
+  --accent-strong: #e3cbb0;
+  --accent-tint: #3a2f26;
+  --accent-ring: #4a3c30;
+  --accent-border: #9c8064;
 
-  --danger: #f87171;
-  --danger-text: #fca5a5;
-  --danger-tint: #3a1618;
-  --danger-border: #7f2a2a;
+  --danger: #e98a76;
+  --danger-text: #f2b3a4;
+  --danger-tint: #3a1c16;
+  --danger-border: #7a3a2c;
 
-  --warning: #facc15;
-  --warning-text: #fde68a;
-  --warning-tint: #3a2e0c;
-  --warning-border: #6b5410;
+  --warning: #e0b453;
+  --warning-text: #f0d38f;
+  --warning-tint: #382c12;
+  --warning-border: #6b5418;
 
-  --success: #4ade80;
-  --success-text: #86efac;
+  --success: #8fbf78;
+  --success-text: #aed69a;
 
-  --shadow-popover: 0 10px 28px rgb(0 0 0 / 0.55);
+  --shadow-popover: 0 10px 28px rgb(0 0 0 / 0.5);
 }

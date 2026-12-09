@@ -66,12 +66,18 @@ Log              what each step actually did
 
 The bar is one stop in the Tab order: the arrows move inside it.
 
-### The Settings tab
+### Settings
 
-A fourth tab, set apart at the far end of the bar: it is about the Editor, not
-the page. It holds the Editor's own preferences, stored in the synchronised
-area so they travel with the browser profile. Each setting is a `fieldset` of
-real radio buttons drawn as one segmented control, with a hint under it.
+Not a tab: it is about the Editor, not the page, so it lives apart from the
+work, as a ghost icon button (a gear) in the header's right corner. The button
+carries `aria-label`, `aria-expanded` and `aria-controls`. Pressing it shows
+Settings in place of the current section, with no tab selected; pressing it
+again, or choosing any tab, returns to the work. While Settings is open the
+last section keeps the tab bar's one stop in the Tab order.
+
+It holds the Editor's own preferences, stored in the synchronised area so they
+travel with the browser profile. Each setting is a `fieldset` of real radio
+buttons drawn as one segmented control, with a hint under it.
 
 | Setting | Choices |
 | --- | --- |
@@ -91,7 +97,7 @@ the text the page is showing, its key, and only what is already known:
 | key | the scan |
 | `Shared` | `isSharedKey(key)` |
 | `aria-label`, `placeholder`, … | the scan |
-| violet dot | `PanelState.unsavedKeys` |
+| accent dot | `PanelState.unsavedKeys` |
 
 Pointing at a row finds it on the page: a Hidden translation is flashed,
 because it has nothing to look at; a visible one is already outlined, so it is
@@ -192,40 +198,46 @@ Save button with no cause on screen.
 
 ### Colour
 
-A neutral ground, near-black for the one primary action, and a single accent.
+Earthy and warm, after the Scandinavian furniture-retail look: a chalk ground,
+stone for sunken surfaces, coffee-black for text and the one primary action,
+and walnut as the single accent. No violet: it read as a generated UI. The
+status colours are earthy too (rust, ochre, moss) but keep their meaning.
 
 | Token | Light | Use |
 | --- | --- | --- |
-| `--surface` | `#ffffff` | The page, and an input's ground |
-| `--surface-raised` | `#fafafa` | Addon rows, readonly rows, footers |
-| `--surface-sunken` | `#f4f4f5` | Segmented controls, count badges |
-| `--border` | `#e4e4e7` | Hairlines inside a group, dividers |
-| `--border-input` | `#d4d4d8` | A group's own border. 3:1 — an affordance |
-| `--text` | `#18181b` | Translations, language names, primary button ground |
-| `--text-muted` | `#52525b` | Labels, field inputs, metadata |
-| `--text-subtle` | `#6b6b75` | Section captions, codes, hints. The lightest grey allowed |
-| `--text-inverse` | `#fafafa` | On the primary button |
-| `--accent` | `#8b5cf6` | Focus, the Locale on the page, the page outline |
-| `--accent-strong` | `#5b21b6` | Accent text. 8.6:1 |
-| `--accent-tint` | `#f5f3ff` | The current Locale's label chip, Shared |
-| `--accent-ring` | `#ede9fe` | The 3px focus ring |
-| `--accent-border` | `#a78bfa` | A focused group's border |
-| `--danger` | `#dc2626` | Blocks the save |
-| `--danger-text` | `#991b1b` | Its words |
-| `--danger-tint` | `#fef2f2` | Its row |
-| `--warning` | `#ca8a04` | Changed elsewhere, and only that |
-| `--success` | `#16a34a` | A completed save, and only that |
+| `--surface` | `#fbf8f4` chalk | The page, and an input's ground |
+| `--surface-raised` | `#f5efe7` | Addon rows, readonly rows, footers |
+| `--surface-sunken` | `#ece4d8` stone | Segmented controls, count badges |
+| `--border` | `#e4dacd` | Hairlines inside a group, dividers |
+| `--border-input` | `#928575` | A group's own border. 3.4:1 — an affordance |
+| `--text` | `#322828` coffee | Translations, language names, primary button ground |
+| `--text-muted` | `#5c4f48` | Labels, field inputs, metadata |
+| `--text-subtle` | `#6e6058` | Codes, hints. The lightest grey allowed |
+| `--text-inverse` | `#fbf8f4` | On the primary button |
+| `--accent` | `#7a5f45` walnut | Focus, the Locale on the page, the unsaved dot |
+| `--accent-strong` | `#4f3d2e` | Accent text. 9.7:1 |
+| `--accent-tint` | `#f1e8dc` | The current Locale's label chip, Shared |
+| `--accent-ring` | `#e6d9c7` | The 3px focus ring |
+| `--accent-border` | `#b59c82` | A focused group's border |
+| `--danger` | `#b03a26` rust | Blocks the save |
+| `--danger-text` | `#8a2a1b` | Its words |
+| `--danger-tint` | `#f8e9e3` | Its row |
+| `--warning` | `#a6761a` ochre | Changed elsewhere, and only that |
+| `--success` | `#4d7a3c` moss | A completed save, and only that |
+
+The dark theme is coffee, not black (`#1e1a18`), with oak (`#c8a582`) as the
+accent so it reads on the darker ground.
 
 `--text-subtle` is the lightest grey allowed on text, and it is chosen so it
-holds on the darkest of those grounds: `#71717a` reads 4.40:1 on
-`--surface-sunken` and fails, `#6b6b75` reads 4.79:1 and passes. `#a1a1aa`,
-used for 10px captions in early drafts, fails everywhere at 2.6:1.
+holds on the darkest of those grounds: `#6e6058` reads 4.79:1 on
+`--surface-sunken`. Every text token was checked at 4.5:1 on all three
+surfaces, in both themes.
 
 ### Type
 
 | Size | Weight | What |
 | --- | --- | --- |
-| 15px | 600 | `sourceMessage`, or the key when there is none |
+| 18px serif | 500 | `sourceMessage`, or the key when there is none |
 | 14px | 400 | The translation itself |
 | 13px | 600 | A language name |
 | 13px | 400 | Controls and list rows |
@@ -233,7 +245,11 @@ used for 10px captions in early drafts, fails everywhere at 2.6:1.
 | 11px | 400 | Labels, hints, metadata |
 | mono | 400 | Keys and Locale codes |
 
-Inter where available, the system stack otherwise. A mono stack for keys and
+Inter where available, the system stack otherwise. One serif,
+`--font-display` (Iowan Old Style, Charter, Georgia…), and only in two places:
+the product name and the title of the open key — the one touch of character,
+everything else stays quiet sans. Local faces only: the panel loads nothing.
+Section headings are sentence case, never tracked-out capitals. A mono stack for keys and
 Locale codes, because both are identifiers an Editor copies and compares.
 
 Language names are **not** in the wire contract — it carries Locale codes only.
@@ -250,8 +266,8 @@ No Core change and no network.
 | Translation input | `38px` |
 | Field row | `32px`, readonly row `28px` |
 | Field label addon | `86px` |
-| `--radius-group` | `8px` |
-| `--radius-control` | `6px` |
+| `--radius-group` | `6px` |
+| `--radius-control` | `4px` |
 | Gutter | `14px` |
 | Focus ring | `3px` `--accent-ring` |
 
@@ -271,8 +287,11 @@ where a glyph is used it differs in shape as well as hue.
 
 ## The outline on the page
 
-The highlighter's outline uses the same accent as the panel, so the one thing
-an Editor sees on the website matches the tool editing it:
+The highlighter's outline is the Core's `DEFAULT_COLORS`, now walnut
+(`#7a5f45` / `#4f3d2e`) in the Core's source. The Extension depends on the
+published Core, so until a release carrying it lands the outline on a website
+stays violet. The intent — the one thing an Editor sees on the website matches
+the tool editing it:
 
 ```
 2px solid   --accent         a marked translation

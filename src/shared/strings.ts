@@ -74,7 +74,7 @@ export const PAGE = {
   unsavedMark: "unsaved edits",
   none: "Nothing marked on this page. Switch edit mode on, or reload the page.",
   noMatch: "No translation on this page matches that.",
-  footer: "Point at a row to find it on the page, click to edit it. A violet dot means unsaved edits.",
+  footer: "Point at a row to find it on the page, click to edit it. A dot means unsaved edits.",
 } as const;
 
 /** Side Panel. */

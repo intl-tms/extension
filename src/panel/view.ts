@@ -51,8 +51,11 @@ export interface PanelViewOptions {
 
 type Control = HTMLInputElement | HTMLTextAreaElement | HTMLSelectElement;
 
-/** The panel's sections: three for the work, and the Editor's own settings. */
-type TabName = "translation" | "page" | "log" | "settings";
+/** The panel's three sections for the work. */
+type TabName = "translation" | "page" | "log";
+
+/** What is on screen: one of the sections, or the Editor's own settings, opened from the header. */
+type View = TabName | "settings";
 
 /** Which of the page's translations the Page list shows. Both are counted from what is already on screen. */
 type PageScope = "all" | "unsaved";
@@ -60,9 +63,38 @@ type PageScope = "all" | "unsaved";
 /** The order of the Page list: the order the page holds them in, or by key. */
 type PageSort = "page" | "key";
 
-const TAB_ORDER: readonly TabName[] = ["translation", "page", "log", "settings"];
+const TAB_ORDER: readonly TabName[] = ["translation", "page", "log"];
 
 const VALUE = "value";
+
+const SVG = "http://www.w3.org/2000/svg";
+
+/** A gear, drawn in the text colour. Decorative: the button carrying it is labelled. Shape after Lucide's "settings" (ISC). */
+function gearIcon(): SVGSVGElement {
+  const svg = document.createElementNS(SVG, "svg");
+  for (const [name, value] of Object.entries({
+    viewBox: "0 0 24 24",
+    width: "16",
+    height: "16",
+    fill: "none",
+    stroke: "currentColor",
+    "stroke-width": "1.75",
+    "stroke-linecap": "round",
+    "stroke-linejoin": "round",
+    "aria-hidden": "true",
+    focusable: "false",
+  }))
+    svg.setAttribute(name, value);
+  const path = document.createElementNS(SVG, "path");
+  path.setAttribute(
+    "d",
+    "M12.22 2h-.44a2 2 0 0 0-2 2v.18a2 2 0 0 1-1 1.73l-.43.25a2 2 0 0 1-2 0l-.15-.08a2 2 0 0 0-2.73.73l-.22.38a2 2 0 0 0 .73 2.73l.15.1a2 2 0 0 1 1 1.72v.51a2 2 0 0 1-1 1.74l-.15.09a2 2 0 0 0-.73 2.73l.22.38a2 2 0 0 0 2.73.73l.15-.08a2 2 0 0 1 2 0l.43.25a2 2 0 0 1 1 1.73V20a2 2 0 0 0 2 2h.44a2 2 0 0 0 2-2v-.18a2 2 0 0 1 1-1.73l.43-.25a2 2 0 0 1 2 0l.15.08a2 2 0 0 0 2.73-.73l.22-.39a2 2 0 0 0-.73-2.73l-.15-.08a2 2 0 0 1-1-1.74v-.5a2 2 0 0 1 1-1.74l.15-.09a2 2 0 0 0 .73-2.73l-.22-.38a2 2 0 0 0-2.73-.73l-.15.08a2 2 0 0 1-2 0l-.43-.25a2 2 0 0 1-1-1.73V4a2 2 0 0 0-2-2z",
+  );
+  const circle = document.createElementNS(SVG, "circle");
+  for (const [name, value] of Object.entries({ cx: "12", cy: "12", r: "3" })) circle.setAttribute(name, value);
+  svg.append(path, circle);
+  return svg;
+}
 
 /** A theme that is only remembered: for a view mounted without a page to style. */
 function memoryTheme(): ThemeSetting {
@@ -112,8 +144,10 @@ export function createPanelView(options: PanelViewOptions): PanelDriver {
    */
   let chosen: Set<string> | undefined;
   let languageSearch = "";
-  /** Which section is on screen. The panel's own, and never reset: a key opening is not a reason to leave the Page list. */
-  let tab: TabName = "translation";
+  /** What is on screen. The panel's own, and never reset: a key opening is not a reason to leave the Page list. */
+  let tab: View = "translation";
+  /** The last section shown: where closing Settings returns, and the tab bar's stop while Settings is open. */
+  let lastSection: TabName = "translation";
   /** Something failed while another section was on screen: the Log tab says so until it is read. */
   let flagged = false;
   /** The Page list's own narrowing, which is about the page and so survives a key opening. */
@@ -183,7 +217,23 @@ export function createPanelView(options: PanelViewOptions): PanelDriver {
   editingAsLine.hidden = true;
   const heading = element("h1", undefined, PRODUCT.name);
   if (options.version !== undefined) heading.append(element("span", "version", options.version));
-  header.append(heading, editingAsLine);
+  const brand = element("div");
+  brand.className = "panel-brand";
+  brand.append(heading, editingAsLine);
+
+  /*
+   * Settings are about the Editor, not the page, so they are not a section in
+   * the bar: an icon button in the header's corner opens them in place of the
+   * current section, and closing them returns to it.
+   */
+  const settingsButton = element("button", "settings-button");
+  settingsButton.type = "button";
+  settingsButton.className = "icon-button";
+  settingsButton.setAttribute("aria-label", TABS.settings);
+  settingsButton.title = TABS.settings;
+  settingsButton.append(gearIcon());
+  settingsButton.addEventListener("click", () => show(tab === "settings" ? lastSection : "settings"));
+  header.append(brand, settingsButton);
 
   /*
    * The tab bar. Three buttons and three panes: a tab is a disclosure that
@@ -215,15 +265,14 @@ export function createPanelView(options: PanelViewOptions): PanelDriver {
   pageTabCount.hidden = true;
   pageTab.append(pageTabCount);
   const logTab = buildTab("log", TABS.log);
-  const settingsTab = buildTab("settings", TABS.settings);
-  tabs.append(translationTab, pageTab, logTab, settingsTab);
+  tabs.append(translationTab, pageTab, logTab);
 
   // A tablist is one stop: the arrows move between the tabs, not the Tab key.
   tabs.addEventListener("keydown", (event) => {
     const step = event.key === "ArrowRight" ? 1 : event.key === "ArrowLeft" ? -1 : 0;
     if (step === 0) return;
     event.preventDefault();
-    const next = TAB_ORDER[(TAB_ORDER.indexOf(tab) + step + TAB_ORDER.length) % TAB_ORDER.length];
+    const next = TAB_ORDER[(TAB_ORDER.indexOf(lastSection) + step + TAB_ORDER.length) % TAB_ORDER.length];
     if (next === undefined) return;
     show(next);
     buttonOf(next).focus();
@@ -446,6 +495,13 @@ export function createPanelView(options: PanelViewOptions): PanelDriver {
    */
   const settings = element("section", "settings");
   settings.className = "settings-pane";
+  settings.id = nextId();
+  const settingsTitleId = nextId();
+  const settingsTitle = element("h2", "settings-title", TABS.settings);
+  settingsTitle.className = "settings-title";
+  settingsTitle.id = settingsTitleId;
+  settings.setAttribute("aria-labelledby", settingsTitleId);
+  settingsButton.setAttribute("aria-controls", settings.id);
   const themeGroup = element("fieldset", "theme");
   themeGroup.className = "setting";
   const themeHintId = nextId();
@@ -473,7 +529,7 @@ export function createPanelView(options: PanelViewOptions): PanelDriver {
   themeHint.className = "setting-hint";
   themeHint.id = themeHintId;
   themeGroup.append(themeLegend, themeChoices, themeHint);
-  settings.append(themeGroup);
+  settings.append(settingsTitle, themeGroup);
 
   /** Checks the stored choice. Changing it here or in another window both arrive this way. */
   function paintSettings(): void {
@@ -486,13 +542,11 @@ export function createPanelView(options: PanelViewOptions): PanelDriver {
     ["translation", editor],
     ["page", page],
     ["log", logSection],
-    ["settings", settings],
   ];
   const buttons: readonly [TabName, HTMLButtonElement][] = [
     ["translation", translationTab],
     ["page", pageTab],
     ["log", logTab],
-    ["settings", settingsTab],
   ];
   const buttonOf = (name: TabName): HTMLButtonElement => buttons.find(([candidate]) => candidate === name)?.[1] ?? translationTab;
 
@@ -504,8 +558,9 @@ export function createPanelView(options: PanelViewOptions): PanelDriver {
   }
 
   /** Brings a section on screen. Reading the Log is what clears its mark. */
-  function show(next: TabName): void {
+  function show(next: View): void {
     tab = next;
+    if (next !== "settings") lastSection = next;
     if (next === "log") flagged = false;
     paintTabs();
     // The Page list counts drafts, which change on every keystroke: it is built
@@ -519,9 +574,13 @@ export function createPanelView(options: PanelViewOptions): PanelDriver {
       const current = name === tab;
       button.dataset.current = String(current);
       button.setAttribute("aria-selected", String(current));
-      // A tablist is one stop in the Tab order; the arrows move inside it.
-      button.tabIndex = current ? 0 : -1;
+      // A tablist is one stop in the Tab order; the arrows move inside it. While
+      // Settings is open no tab is current, so the last section keeps the stop.
+      button.tabIndex = name === lastSection ? 0 : -1;
     }
+    settingsButton.setAttribute("aria-expanded", String(tab === "settings"));
+    settingsButton.dataset.current = String(tab === "settings");
+    settings.hidden = tab !== "settings";
     logTab.dataset.flagged = String(flagged);
     if (flagged) logTab.title = TABS.logFlagged;
     else logTab.removeAttribute("title");
