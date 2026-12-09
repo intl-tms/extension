@@ -170,7 +170,11 @@ test("EH1 History lists the saves, newest first, and Restore puts one back into 
   await history.locator('[data-role="history-title"]').click();
 });
 
-test("EE13 an element with a marked attribute added to the page appears in Hidden on this page", async () => {
+/** The Page list's row for a key. The list is on the Page tab. */
+const pageItem = (key: string) => panel.locator('[data-role="page-item"]', { has: panel.locator('[data-role="page-key"]', { hasText: key }) });
+const showPageTab = () => panel.locator('[data-role="tab"][data-tab="page"]').click();
+
+test("EE13 an element with a marked attribute added to the page appears in the Page list", async () => {
   await page.evaluate(async () => {
     const catalog = (await (await fetch("/catalog.json")).json()) as { icon: { close: string } };
     const button = document.createElement("button");
@@ -179,18 +183,21 @@ test("EE13 an element with a marked attribute added to the page appears in Hidde
     button.textContent = "x";
     document.body.append(button);
   });
-  await expect(panel.locator('[data-role="hidden-item"] [data-role="hidden-key"]')).toHaveText("icon.close");
+  await showPageTab();
+  await expect(pageItem("icon.close").locator('[data-role="page-attribute"]')).toHaveText("aria-label");
 });
 
 test("EE14 activating its row shows its key in the panel", async () => {
-  await panel.locator('[data-role="hidden-item"]').click();
+  await pageItem("icon.close").click();
   await expect(panel.locator('[data-role="key"]')).toHaveText("icon.close");
 });
 
 test("EE15 editing and saving it shows the new value in its row", async () => {
   await expect(control("en")).toHaveValue("Close");
   await editAndSave("Close dialog");
-  await expect(panel.locator('[data-role="hidden-item"] [data-role="hidden-value"]')).toHaveText("Close dialog");
+  await expect(status()).toHaveText("en ✓");
+  await showPageTab();
+  await expect(pageItem("icon.close").locator('[data-role="page-text"]')).toHaveText("Close dialog");
 });
 
 test("EE16 a save after another Editor changed the same key says it changed elsewhere", async () => {
