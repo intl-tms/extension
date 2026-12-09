@@ -9,8 +9,8 @@ importers:
   .:
     dependencies:
       '@intl-tms/core':
-        specifier: 0.3.1
-        version: 0.3.1
+        specifier: 0.3.2
+        version: 0.3.2
     devDependencies:
       '@playwright/test':
         specifier: ^1.50.0
@@ -318,8 +318,8 @@ packages:
     resolution: {integrity: sha512-bV0Tgo9K4hfPCek+aMAn81RppFKv2ySDQeMoSZuvTASywNTnVJCArCZE2FWqpvIatKu7VMRLWlR1EazvVhDyhQ==}
     engines: {node: '>=18.18'}
 
-  '@intl-tms/core@0.3.1':
-    resolution: {integrity: sha512-06aVQipAdayeOUmbMsiW/4Dp9Hk+us+DATM7SUbN9P8MMpRGLr1AFfGEgT2JblvxQHGiTwpRhQDyVcgJvhrYJA==}
+  '@intl-tms/core@0.3.2':
+    resolution: {integrity: sha512-tQk7d21qWjI79+zyce8EInhBpPqPD71pfM8emx3F340ZspPMPwrTT6HNQ/i8qodq/osEmV9BoyJXX64L+tK3Ag==}
 
   '@jridgewell/resolve-uri@3.1.2':
     resolution: {integrity: sha512-bRISgCIjP20/tbWSPWMEi54QVPRZExkuD9lJL+UIxUKtwVJA8wW1Trb1jMs1RFXo1CBTNZ/5hpC9QvmKWdopKw==}
@@ -1354,7 +1354,7 @@ snapshots:
 
   '@humanwhocodes/retry@0.4.3': {}
 
-  '@intl-tms/core@0.3.1': {}
+  '@intl-tms/core@0.3.2': {}
 
   '@jridgewell/resolve-uri@3.1.2': {}
 
