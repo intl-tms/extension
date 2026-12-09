@@ -216,8 +216,9 @@ pnpm watch       # rebuild on change, static files included
 pnpm test:e2e    # builds dist-e2e/ and runs the real-browser suite (first: pnpm exec playwright install chromium)
 ```
 
-The Core must be built first (`../core/dist`), since it is linked, not
-published.
+`@intl-tms/core` is installed from npm at a pinned version. To try unreleased
+Core changes, point the dependency at a local checkout (`link:../core`) and
+build that checkout first, but do not commit the link.
 
 ### Layout
 

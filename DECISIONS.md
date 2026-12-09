@@ -17,8 +17,8 @@ was chosen and why.
 ## Tooling (M0)
 
 - **pnpm, TypeScript 5.9 strict with `noUncheckedIndexedAccess`, vitest with
-  jsdom, esbuild, eslint, Playwright.** The Core is consumed as a linked
-  package (`link:../core`) and bundled in; it is the only runtime dependency.
+  jsdom, esbuild, eslint, Playwright.** The Core is installed from npm at a
+  pinned version and bundled in; it is the only runtime dependency.
 - **Four bundles are IIFE single files** targeting Chrome 116, minified, with
   source maps. `scripts/build.mjs --watch` rebuilds bundles and re-copies
   static files.
@@ -296,6 +296,5 @@ was chosen and why.
   key loads when a key opens, the sheet shows every version with a language
   select and a word diff from the draft, and Restore fills the draft only.
   See the Core's DECISIONS.md, History (H).
-- **Linked to the sibling Core** until the Core with history is released, as
-  the demo app is.
+- **Needs `@intl-tms/core` 0.5.0**, the first release with history.
 
