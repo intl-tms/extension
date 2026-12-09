@@ -2,10 +2,21 @@
 // rendered result can be looked at and compared with the design boards.
 // Not shipped, not tested, not imported by anything in src/.
 import { createPanelView } from "../src/panel/view.js";
+import { startTheme } from "../src/shared/theme.js";
 
 const container = document.getElementById("app") as HTMLElement;
 
+// The theme, kept in this tab's localStorage in place of the extension's storage.
+const theme = startTheme({
+  root: document.documentElement,
+  prefersDark: matchMedia("(prefers-color-scheme: dark)"),
+  read: async () => localStorage.getItem("theme") ?? undefined,
+  write: async (value) => localStorage.setItem("theme", value),
+  onStored: () => undefined,
+});
+
 const driver = createPanelView({
+  theme,
   callbacks: {
     save: async () => ({ ok: true, results: {} }),
     navigate: () => undefined,

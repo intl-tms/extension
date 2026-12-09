@@ -66,6 +66,19 @@ Log              what each step actually did
 
 The bar is one stop in the Tab order: the arrows move inside it.
 
+### The Settings tab
+
+A fourth tab, set apart at the far end of the bar: it is about the Editor, not
+the page. It holds the Editor's own preferences, stored in the synchronised
+area so they travel with the browser profile. Each setting is a `fieldset` of
+real radio buttons drawn as one segmented control, with a hint under it.
+
+| Setting | Choices |
+| --- | --- |
+| Theme | Light, Dark, Device (the default: follows `prefers-color-scheme`) |
+
+The theme is chosen here and worn by the Popup too.
+
 ### The Page tab
 
 One row per Marker, in document order, in two groups: **Visible on the page**
@@ -289,7 +302,9 @@ page, and the panel is the tool's own surface.
   `aria-describedby`.
 - A disabled Save always has a visible cause, including when the cause is in a
   Locale the toolbar is hiding.
-- `prefers-color-scheme: dark` redefines the tokens and nothing else.
+- `:root[data-theme="dark"]` redefines the tokens and nothing else. Script
+  always sets `data-theme` to the resolved `light` or `dark`; "Device" is
+  resolved from `prefers-color-scheme` there, not in a media query.
 
 ## Not in the design system
 

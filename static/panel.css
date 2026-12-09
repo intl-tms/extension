@@ -84,6 +84,11 @@ ul {
   color: var(--text);
 }
 
+/* Settings is about the Editor, not the page: it sits apart, at the far end. */
+.tab[data-tab="settings"] {
+  margin-left: auto;
+}
+
 .tab[data-current="true"] {
   border-bottom-color: var(--primary);
   color: var(--text);
@@ -944,11 +949,88 @@ h3 {
   user-select: text;
 }
 
-@media (prefers-color-scheme: dark) {
-  /* The log is already the darkest thing on a light panel; on a dark one it reads inverted. */
-  [data-role="log"] {
-    color: var(--text);
-  }
+/* The log is already the darkest thing on a light panel; on a dark one it reads inverted. */
+:root[data-theme="dark"] [data-role="log"] {
+  color: var(--text);
+}
+
+/* ------------------------------------------------------------------ */
+/* Settings                                                            */
+/* ------------------------------------------------------------------ */
+
+.settings-pane {
+  flex: 1;
+  min-height: 0;
+  overflow-y: auto;
+  padding: 14px var(--gutter) var(--gutter);
+}
+
+.setting {
+  margin: 0;
+  padding: 0;
+  border: 0;
+  min-width: 0;
+}
+
+.setting-label {
+  margin: 0 0 6px;
+  padding: 0;
+  color: var(--text);
+  font-size: var(--size-field);
+  font-weight: 500;
+}
+
+.setting-hint {
+  margin-top: 6px;
+  color: var(--text-subtle);
+  font-size: var(--size-small);
+}
+
+/* Radio buttons drawn as one segmented control, like the Page list's scopes. */
+.segmented {
+  display: flex;
+  align-items: stretch;
+  height: var(--control-height);
+  padding: 2px;
+  gap: 2px;
+  border-radius: var(--radius-group);
+  background: var(--surface-sunken);
+}
+
+.segment {
+  position: relative;
+  display: flex;
+  flex: 1 1 0;
+  align-items: center;
+  justify-content: center;
+  border-radius: var(--radius-control);
+  color: var(--text-muted);
+  font-size: var(--size-small);
+  cursor: pointer;
+}
+
+.segment:hover {
+  color: var(--text);
+}
+
+/* The radio stays in the page for the keyboard and assistive technology; the label is what is drawn. */
+.segment input {
+  position: absolute;
+  inset: 0;
+  margin: 0;
+  opacity: 0;
+  cursor: pointer;
+}
+
+.segment:has(input:checked) {
+  background: var(--surface);
+  color: var(--text);
+  font-weight: 500;
+}
+
+.segment:has(input:focus-visible) {
+  outline: 2px solid var(--accent);
+  outline-offset: 1px;
 }
 
 [hidden] {

@@ -1,9 +1,10 @@
 import { message } from "../shared/protocol.js";
+import { startTheme, storedTheme } from "../shared/theme.js";
 import { createController } from "./controller.js";
 import { createPanelView } from "./view.js";
 
 /** The parts of the browser's extension API the Side Panel uses. */
-export type PanelApi = Pick<typeof chrome, "runtime" | "tabs">;
+export type PanelApi = Pick<typeof chrome, "runtime" | "tabs" | "storage">;
 
 /**
  * Mounts the panel view, listens for inbound messages and sends panel-ready
@@ -11,13 +12,19 @@ export type PanelApi = Pick<typeof chrome, "runtime" | "tabs">;
  * the reply to panel-ready; both carry the same data.
  */
 export function startPanel(api: PanelApi, container: HTMLElement): void {
+  const document = container.ownerDocument;
+  const theme = startTheme({
+    root: document.documentElement,
+    prefersDark: document.defaultView!.matchMedia("(prefers-color-scheme: dark)"),
+    ...storedTheme(api.storage),
+  });
   const controller = createController({
     send: (outgoing) => api.runtime.sendMessage(outgoing),
     openTab: (url) => void api.tabs.create({ url }),
   });
   // The running build, so a panel that did not pick up a rebuild says so itself.
   const version = api.runtime.getManifest().version;
-  controller.bind(createPanelView({ callbacks: controller.callbacks, container, site: controller.site, version }));
+  controller.bind(createPanelView({ callbacks: controller.callbacks, container, site: controller.site, version, theme }));
 
   api.runtime.onMessage.addListener((incoming: unknown) => {
     controller.handle(incoming);

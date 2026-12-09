@@ -9,12 +9,12 @@ const arrow = (view: View, key: string) => view.role("tabs")?.dispatchEvent(new 
 const paneOf = (view: View, name: string) => view.container.querySelector<HTMLElement>(`#${view.tab(name).getAttribute("aria-controls")}`);
 
 describe("panel view: the tab bar", () => {
-  it("has the three sections, in the order they are worked in", () => {
-    expect(panel().tabs().map((button) => button.dataset.tab)).toEqual(["translation", "page", "log"]);
+  it("has the three sections, in the order they are worked in, then Settings", () => {
+    expect(panel().tabs().map((button) => button.dataset.tab)).toEqual(["translation", "page", "log", "settings"]);
   });
 
   it("names each one", () => {
-    expect(panel().roles("tab-label").map((label) => label.textContent)).toEqual([TABS.translation, TABS.page, TABS.log]);
+    expect(panel().roles("tab-label").map((label) => label.textContent)).toEqual([TABS.translation, TABS.page, TABS.log, TABS.settings]);
   });
 
   it("VT-T1 starts on the translation", () => {
@@ -28,7 +28,7 @@ describe("panel view: the tab bar", () => {
 
   it("says which tab is selected", () => {
     const view = panel();
-    expect(view.tabs().map((button) => button.getAttribute("aria-selected"))).toEqual(["true", "false", "false"]);
+    expect(view.tabs().map((button) => button.getAttribute("aria-selected"))).toEqual(["true", "false", "false", "false"]);
   });
 
   it("each tab names the pane it controls, and the pane names its tab", () => {
@@ -39,7 +39,12 @@ describe("panel view: the tab bar", () => {
 
   it("only the current pane is on screen", () => {
     const view = panel();
-    expect([view.shown(view.role("editor")), view.shown(view.role("page")), view.shown(view.role("diagnostics"))]).toEqual([true, false, false]);
+    expect([view.shown(view.role("editor")), view.shown(view.role("page")), view.shown(view.role("diagnostics")), view.shown(view.role("settings"))]).toEqual([
+      true,
+      false,
+      false,
+      false,
+    ]);
   });
 
   it("activating a tab brings its pane on screen and takes the other away", () => {
@@ -51,7 +56,7 @@ describe("panel view: the tab bar", () => {
   it("the bar is one stop in the Tab order", () => {
     const view = panel();
     view.tab("page").click();
-    expect(view.tabs().map((button) => button.tabIndex)).toEqual([-1, 0, -1]);
+    expect(view.tabs().map((button) => button.tabIndex)).toEqual([-1, 0, -1, -1]);
   });
 
   it("the right arrow moves to the next section and focuses it", () => {
@@ -64,7 +69,7 @@ describe("panel view: the tab bar", () => {
   it("the left arrow from the first section wraps to the last", () => {
     const view = panel();
     arrow(view, "ArrowLeft");
-    expect(view.current()).toBe("log");
+    expect(view.current()).toBe("settings");
   });
 
   it("another key moves nothing", () => {

@@ -11,6 +11,8 @@ export const STORAGE = {
   sites: "sites",
   /** Synchronised. The typed configuration address, trimmed. Written only by the Popup. */
   configUrl: "configUrl",
+  /** Synchronised. The Editor's theme: "light", "dark" or "device". Written only by the Side Panel. */
+  theme: "theme",
   /** Durable. The panel's slice of each Site's last configuration, by origin. Written only by the Worker. */
   configSlices: "configSlices",
   /** Session. The Worker's per-tab stash. Written only by the Worker. */

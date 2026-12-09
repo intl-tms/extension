@@ -31,16 +31,25 @@ export const SIGN_IN = {
 } as const;
 
 /**
- * The Side Panel's sections. Three, because the panel answers three questions:
- * what is this translation, what else is on this page, and what just happened.
+ * The Side Panel's sections. Three answer the panel's three questions — what
+ * is this translation, what else is on this page, and what just happened —
+ * and the fourth holds the Editor's own preferences.
  */
 export const TABS = {
   label: "Panel sections",
   translation: "Translation",
   page: "Page",
   log: "Log",
+  settings: "Settings",
   /** Why the Log tab is marked. */
   logFlagged: "something failed",
+} as const;
+
+/** The Settings tab: the Editor's own preferences, which travel with their browser profile. */
+export const SETTINGS = {
+  theme: "Theme",
+  themes: { light: "Light", dark: "Dark", device: "Device" },
+  themeHint: "Device follows your system's light or dark setting.",
 } as const;
 
 /**

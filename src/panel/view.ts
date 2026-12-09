@@ -20,7 +20,8 @@ import type { FieldDef } from "@intl-tms/core";
 import { languageName } from "../shared/language.js";
 import { editingAs } from "../shared/sign-in.js";
 import type { PageMarker } from "../shared/protocol.js";
-import { DIAGNOSTICS, PAGE, PANEL, PRODUCT, TABS } from "../shared/strings.js";
+import { DIAGNOSTICS, PAGE, PANEL, PRODUCT, SETTINGS, TABS } from "../shared/strings.js";
+import { THEMES, type Theme, type ThemeSetting } from "../shared/theme.js";
 import type { PanelCallbacks, PanelDriver } from "./controller.js";
 import { createLog, type Log } from "./log.js";
 
@@ -44,12 +45,14 @@ export interface PanelViewOptions {
    * panel and a fresh one look the same.
    */
   version?: string;
+  /** The Editor's theme, which the Settings tab shows and changes. Defaults to one held in memory that styles nothing. */
+  theme?: ThemeSetting;
 }
 
 type Control = HTMLInputElement | HTMLTextAreaElement | HTMLSelectElement;
 
-/** The panel's three sections. */
-type TabName = "translation" | "page" | "log";
+/** The panel's sections: three for the work, and the Editor's own settings. */
+type TabName = "translation" | "page" | "log" | "settings";
 
 /** Which of the page's translations the Page list shows. Both are counted from what is already on screen. */
 type PageScope = "all" | "unsaved";
@@ -57,9 +60,23 @@ type PageScope = "all" | "unsaved";
 /** The order of the Page list: the order the page holds them in, or by key. */
 type PageSort = "page" | "key";
 
-const TAB_ORDER: readonly TabName[] = ["translation", "page", "log"];
+const TAB_ORDER: readonly TabName[] = ["translation", "page", "log", "settings"];
 
 const VALUE = "value";
+
+/** A theme that is only remembered: for a view mounted without a page to style. */
+function memoryTheme(): ThemeSetting {
+  let theme: Theme = "device";
+  const listeners: ((theme: Theme) => void)[] = [];
+  return {
+    get: () => theme,
+    set(next) {
+      theme = next;
+      for (const listener of listeners) listener(theme);
+    },
+    subscribe: (listener) => void listeners.push(listener),
+  };
+}
 
 /**
  * Creates the panel view and returns its driver.
@@ -76,6 +93,7 @@ const VALUE = "value";
  */
 export function createPanelView(options: PanelViewOptions): PanelDriver {
   const { callbacks, container } = options;
+  const theme = options.theme ?? memoryTheme();
   const document = container.ownerDocument;
   const log = options.log ?? createLog();
   const now = options.now ?? (() => Date.now());
@@ -197,7 +215,8 @@ export function createPanelView(options: PanelViewOptions): PanelDriver {
   pageTabCount.hidden = true;
   pageTab.append(pageTabCount);
   const logTab = buildTab("log", TABS.log);
-  tabs.append(translationTab, pageTab, logTab);
+  const settingsTab = buildTab("settings", TABS.settings);
+  tabs.append(translationTab, pageTab, logTab, settingsTab);
 
   // A tablist is one stop: the arrows move between the tabs, not the Tab key.
   tabs.addEventListener("keydown", (event) => {
@@ -421,15 +440,59 @@ export function createPanelView(options: PanelViewOptions): PanelDriver {
   logPane.tabIndex = 0;
   logSection.append(logButtons, logPane);
 
+  /*
+   * Settings: the Editor's own preferences, nothing about the website. Each is
+   * a group of real radio buttons, drawn as one segmented control.
+   */
+  const settings = element("section", "settings");
+  settings.className = "settings-pane";
+  const themeGroup = element("fieldset", "theme");
+  themeGroup.className = "setting";
+  const themeHintId = nextId();
+  themeGroup.setAttribute("aria-describedby", themeHintId);
+  const themeLegend = element("legend", undefined, SETTINGS.theme);
+  themeLegend.className = "setting-label";
+  const themeChoices = element("div");
+  themeChoices.className = "segmented";
+  const themeName = nextId();
+  const themeRadios = THEMES.map((value) => {
+    const label = element("label", "theme-choice");
+    label.className = "segment";
+    const radio = element("input", "theme-radio");
+    radio.type = "radio";
+    radio.name = themeName;
+    radio.value = value;
+    radio.addEventListener("change", () => {
+      if (radio.checked) theme.set(value);
+    });
+    label.append(radio, element("span", undefined, SETTINGS.themes[value]));
+    themeChoices.append(label);
+    return radio;
+  });
+  const themeHint = element("p", "theme-hint", SETTINGS.themeHint);
+  themeHint.className = "setting-hint";
+  themeHint.id = themeHintId;
+  themeGroup.append(themeLegend, themeChoices, themeHint);
+  settings.append(themeGroup);
+
+  /** Checks the stored choice. Changing it here or in another window both arrive this way. */
+  function paintSettings(): void {
+    const current = theme.get();
+    for (const radio of themeRadios) radio.checked = radio.value === current;
+  }
+  theme.subscribe(paintSettings);
+
   const panes: readonly [TabName, HTMLElement][] = [
     ["translation", editor],
     ["page", page],
     ["log", logSection],
+    ["settings", settings],
   ];
   const buttons: readonly [TabName, HTMLButtonElement][] = [
     ["translation", translationTab],
     ["page", pageTab],
     ["log", logTab],
+    ["settings", settingsTab],
   ];
   const buttonOf = (name: TabName): HTMLButtonElement => buttons.find(([candidate]) => candidate === name)?.[1] ?? translationTab;
 
@@ -465,7 +528,7 @@ export function createPanelView(options: PanelViewOptions): PanelDriver {
     for (const [name, pane] of panes) pane.hidden = name !== tab;
   }
 
-  container.replaceChildren(header, tabs, editor, page, logSection);
+  container.replaceChildren(header, tabs, editor, page, logSection, settings);
 
   // ---------------------------------------------------------------------
   // Rows
@@ -1137,6 +1200,7 @@ export function createPanelView(options: PanelViewOptions): PanelDriver {
   paintHeading();
   paintPage();
   paintLog();
+  paintSettings();
 
   // ---------------------------------------------------------------------
   // The driver

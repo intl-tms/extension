@@ -194,8 +194,11 @@ was chosen and why.
   errors and conflict notices tied to their control with `aria-describedby`
   and `aria-invalid` (XA11Y-5), a text cue on the Current Locale's row
   (XA11Y-7).
-- **Light and dark tokens** are both defined (`static/tokens.css`), following
-  the browser, because it is one media query once the rules use tokens.
+- **Light and dark tokens** are both defined (`static/tokens.css`). The Editor
+  picks Light, Dark or Device in the Settings tab; script resolves that to a
+  `data-theme` of `light` or `dark` on the root, so the dark tokens are one
+  block and not repeated under a media query too. `light-dark()` would avoid
+  the script but needs Chrome 123, above the manifest's minimum of 116.
 
 ## Bootstraps and end to end (M8)
 
