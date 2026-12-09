@@ -30,6 +30,8 @@ export interface PanelSetup {
   /** What the save callback answers. Defaults to success for every Locale sent. */
   answer?: (key: string, writes: Record<string, PanelWrite>) => SaveAnswer;
   view?: Partial<PanelViewOptions>;
+  /** What the history callback answers. Defaults to no answer. */
+  history?: (key: string, query: HistoryQuery) => Promise<HistoryLoad | undefined>;
 }
 
 /** A panel view in a simulated document, with spies for its callbacks. */
@@ -47,7 +49,7 @@ export function panel(setup: PanelSetup = {}) {
     }
     return { ok: true, results: Object.fromEntries(Object.keys(writes).map((locale) => [locale, { ok: true, status: 200 }])) };
   });
-  const callbacks = { save, history: vi.fn(async (_key: string, _query: HistoryQuery): Promise<HistoryLoad | undefined> => undefined), navigate: vi.fn(), flash: vi.fn(), openMarker: vi.fn() };
+  const callbacks = { save, history: vi.fn(setup.history ?? (async (_key: string, _query: HistoryQuery): Promise<HistoryLoad | undefined> => undefined)), navigate: vi.fn(), flash: vi.fn(), openMarker: vi.fn() };
   const log = createLog({ now: () => new Date(2026, 0, 10, 9, 5, 3) });
   const driver = createPanelView({ callbacks, container, log, now: () => NOW, ...setup.view });
   if (setup.config !== false) driver.setConfig(setup.config ?? CONFIG);

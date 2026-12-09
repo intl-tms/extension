@@ -3,6 +3,24 @@
 // Not shipped, not tested, not imported by anything in src/.
 import { createPanelView } from "../src/panel/view.js";
 import { startTheme } from "../src/shared/theme.js";
+import type { HistoryEntry } from "@intl-tms/core";
+
+// History as a website might keep it: four languages, two authors and one save with none.
+const ago = (hours: number) => new Date(Date.now() - hours * 3_600_000).toISOString();
+const ada = { id: "ada", name: "Ada Jensen" };
+const sam = { id: "sam", name: "Sam Berg" };
+const HISTORY: HistoryEntry[] = [
+  { id: "9", locale: "da", value: "Gem alle ændringer i din indkøbskurv", fields: { workflow: "legal" }, at: ago(2), by: ada },
+  { id: "8", locale: "es", value: "Guardar todos los cambios de la cesta", at: ago(5), by: sam },
+  { id: "7", locale: "da", value: "Gem alle ændringer i kurven", fields: { workflow: "needs-copy" }, at: ago(26), by: sam },
+  { id: "6", locale: "de", value: "Alle Änderungen speichern", at: ago(50) },
+  { id: "5", locale: "en", value: "Save all changes", fields: { workflow: "signed" }, at: ago(74), by: ada },
+  { id: "4", locale: "da", value: "Gem ændringer", at: ago(98), by: ada },
+  { id: "3", locale: "es", value: "Guardar cambios", at: ago(146), by: sam },
+  { id: "2", locale: "en", value: "Save changes", at: ago(218), by: ada },
+  { id: "1", locale: "de", value: "Änderungen speichern", at: ago(220) },
+];
+const HISTORY_PAGE = 6;
 
 const container = document.getElementById("app") as HTMLElement;
 
@@ -22,7 +40,13 @@ const driver = createPanelView({
     navigate: () => undefined,
     flash: () => undefined,
     openHidden: () => undefined,
-  },
+    history: async (_key: string, query: { cursor?: string }) => {
+      await new Promise((resolve) => setTimeout(resolve, 250));
+      const from = query.cursor === undefined ? 0 : Number(query.cursor);
+      const next = from + HISTORY_PAGE < HISTORY.length ? String(from + HISTORY_PAGE) : undefined;
+      return { entries: HISTORY.slice(from, from + HISTORY_PAGE), ...(next === undefined ? {} : { next }) };
+    },
+  } as never,
   container,
   version: "preview",
   site: () => "http://localhost:3000",
@@ -31,6 +55,7 @@ const driver = createPanelView({
 driver.setConfig({
   locales: ["en", "da", "es", "de", "fr"],
   sourceLocale: "en",
+  capabilities: ["history"],
   schema: {
     valueField: { type: "textarea", maxLengthField: "charLimit" } as never,
     fields: [

@@ -76,6 +76,8 @@
 
   /* The only shadow in the panel: what the language picker floats on. */
   --shadow-popover: 0 8px 24px rgb(50 40 40 / 0.16);
+  /* What dims the panel behind the History sheet. */
+  --scrim: rgb(50 40 40 / 0.28);
 }
 
 /* The Editor's theme, resolved by script to "light" or "dark" (src/shared/theme.ts):
@@ -123,4 +125,5 @@
   --success-text: #aed69a;
 
   --shadow-popover: 0 10px 28px rgb(0 0 0 / 0.5);
+  --scrim: rgb(0 0 0 / 0.45);
 }

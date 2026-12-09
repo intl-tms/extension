@@ -292,9 +292,10 @@ was chosen and why.
 - **Entries are checked again where they enter the panel**, with the Core's
   `readHistoryEntry`, although the page's client already checked them: the
   panel trusts nothing that crossed a message boundary.
-- **The section is the Core's**, ported: closed until opened, loaded on
-  demand, reloaded after a save, Restore into the draft only. See the Core's
-  DECISIONS.md, History (H).
+- **The History line and sheet are the Core's**, ported: the line under the
+  key loads when a key opens, the sheet shows every version with a language
+  select and a word diff from the draft, and Restore fills the draft only.
+  See the Core's DECISIONS.md, History (H).
 - **Linked to the sibling Core** until the Core with history is released, as
   the demo app is.
 

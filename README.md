@@ -103,12 +103,13 @@ tab.
 
 ### History
 
-When the website keeps a history of its translations, **History** appears under
-**Used on**. Open it to see every earlier version of the text, newest first,
-with when it was saved and, if the website says, by whom. **Show older** loads
-more. **Restore** puts a version back into the draft; nothing is saved until you
-click **Save all**, and **Cancel** takes it back. A website that keeps no
-history shows no History section.
+When the website keeps a history of its translations, a line under the key says
+when the text last changed and, if the website says, by whom. Click it to see
+every earlier version, newest first. Pick a language to see only its versions.
+Each version that differs from your draft shows what restoring it would change.
+**Show older** loads more. **Restore** puts a version back into the draft;
+nothing is saved until you click **Save all**, and **Cancel** takes it back. A
+website that keeps no history shows no History line.
 
 ### Switch it off
 

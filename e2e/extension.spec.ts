@@ -157,17 +157,17 @@ test("EE10–EE12 a save after the Worker was stopped succeeds, handled by a Wor
   expect(states.slice(stoppedAt)).toContain("running");
 });
 
-test("EH1 History lists the saves, newest first, and Restore puts one back into the draft without saving", async () => {
-  const history = panel.locator('[data-role="history"]');
-  await history.locator('[data-role="history-title"]').click();
-  const values = history.locator('[data-role="history-value"]');
-  await expect(values).toHaveText(["Deploy tonight", "Deploy today"]);
-  await history.locator('[data-role="history-restore"]').nth(1).click();
+test("EH1 the summary under the key opens the history, newest first, and Restore puts a version back into the draft without saving", async () => {
+  await expect(panel.locator('[data-role="history-latest"]')).toHaveText(/^Changed /);
+  await panel.locator('[data-role="history-summary"]').click();
+  const sheet = panel.locator('[data-role="history-sheet"]');
+  await expect(sheet.locator('[data-role="history-value"]')).toHaveText(["Deploy tonight", "Deploy today"]);
+  await sheet.locator('[data-role="history-item"]').nth(1).locator('[data-role="history-restore"]').click();
+  await expect(sheet).toBeHidden();
   await expect(control("en")).toHaveValue("Deploy today");
   expect(await site.stored("hero.title")).toBe("Deploy tonight");
   // Leave the draft as it was for the tests that follow.
   await panel.locator('[data-role="cancel"]').click();
-  await history.locator('[data-role="history-title"]').click();
 });
 
 /** The Page list's row for a key. The list is on the Page tab. */

@@ -17,6 +17,8 @@ body {
 
 /* The editor scrolls on its own; the header, the Hidden list and Diagnostics stay put. */
 #app {
+  /* The History sheet is laid over the panel, inside it. */
+  position: relative;
   display: flex;
   flex-direction: column;
   height: 100%;
@@ -721,34 +723,163 @@ h3 {
   font-size: var(--size-caption);
 }
 
-/* History: closed until asked for, then one quiet entry per change. */
-.history {
-  margin-top: 18px;
+/* History: one line under the key, and every version in a sheet over the panel. */
+[data-role="history-summary"] {
+  display: flex;
+  align-items: center;
+  gap: 0;
+  width: 100%;
+  height: auto;
+  min-height: 30px;
+  margin: 8px 0 2px;
+  padding: 5px 8px;
+  border: 1px solid var(--border);
+  border-radius: var(--radius-group);
+  background: none;
+  color: var(--text-muted);
+  font-size: var(--size-small);
+  font-weight: 400;
+  text-align: left;
+  white-space: pre-wrap;
+}
+
+[data-role="history-summary"]:not(:disabled):hover {
+  border-color: var(--accent-border);
+  color: var(--text);
+}
+
+[data-role="history-summary"]:disabled {
+  opacity: 1;
+  border-color: var(--border);
+  background: none;
+  color: var(--text-subtle);
+  cursor: default;
+}
+
+[data-role="history-summary"][data-state="error"] {
+  border-color: var(--danger-border);
+  color: var(--danger-text);
+}
+
+[data-role="history-latest"] {
+  color: var(--text);
+}
+
+[data-role="history-view"] {
+  margin-left: auto;
+  color: var(--accent-strong);
+  font-weight: 500;
+}
+
+[data-role="history-view"]::after {
+  content: " →";
+}
+
+.history-scrim {
+  position: absolute;
+  inset: 0;
+  z-index: 10;
+  background: var(--scrim);
+}
+
+.history-sheet {
+  position: absolute;
+  top: 48px;
+  right: 0;
+  bottom: 0;
+  left: 0;
+  z-index: 11;
+  display: flex;
+  flex-direction: column;
+  border-radius: 12px 12px 0 0;
+  background: var(--surface);
+  box-shadow: var(--shadow-popover);
+}
+
+.history-scrim[hidden],
+.history-sheet[hidden] {
+  display: none;
+}
+
+.history-head {
+  display: flex;
+  align-items: baseline;
+  gap: 8px;
+  padding: 14px var(--gutter) 0;
 }
 
 [data-role="history-title"] {
-  color: var(--text-muted);
-  font-size: var(--size-small);
+  margin: 0;
+  font-size: var(--size-base);
   font-weight: 600;
-  cursor: pointer;
 }
 
-[data-role="history-body"] {
-  margin-top: 4px;
+[data-role="history-key"] {
+  min-width: 0;
+  overflow: hidden;
+  color: var(--text-subtle);
+  font-size: var(--size-caption);
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+
+[data-role="history-close"] {
+  align-self: center;
+  width: 28px;
+  height: 28px;
+  margin-left: auto;
+  padding: 0;
+  border: 0;
+  background: none;
+  color: var(--text-muted);
+  font-size: 18px;
+  line-height: 1;
+}
+
+.history-filter-row {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  padding: 10px var(--gutter) 4px;
+}
+
+[data-role="history-filter-label"] {
+  color: var(--text-muted);
+  font-size: var(--size-small);
+}
+
+[data-role="history-filter"] {
+  flex: 1 1 auto;
+  min-width: 0;
+}
+
+.history-body {
+  flex: 1 1 auto;
+  min-height: 0;
+  overflow-y: auto;
+  padding: 4px var(--gutter) 20px;
 }
 
 [data-role="history-list"] {
-  max-height: 240px;
-  overflow-y: auto;
+  margin: 0;
+  padding: 0;
+  list-style: none;
 }
 
 [data-role="history-item"] {
-  padding: 6px;
-  border-radius: var(--radius-control);
+  padding: 10px 0;
+  border-top: 1px solid var(--border);
 }
 
-[data-role="history-item"]:hover {
-  background: var(--surface-raised);
+[data-role="history-item"]:first-child {
+  border-top: 0;
+}
+
+.history-item-head {
+  display: flex;
+  align-items: center;
+  gap: 6px;
+  min-height: 24px;
 }
 
 [data-role="history-language"] {
@@ -756,28 +887,77 @@ h3 {
   font-weight: 600;
 }
 
-[data-role="history-time"],
-[data-role="history-by"],
+.history-meta,
 [data-role="history-fields"],
-[data-role="history-state"] {
+[data-role="history-state"],
+[data-role="history-diff-label"] {
   color: var(--text-subtle);
   font-size: var(--size-caption);
 }
 
-[data-role="history-value"] {
-  margin: 2px 0;
+[data-role="history-restore"],
+[data-role="history-current"] {
+  margin-left: auto;
+}
+
+[data-role="history-restore"] {
+  height: 24px;
+  padding: 0 10px;
+  font-size: var(--size-caption);
+}
+
+[data-role="history-current"] {
+  color: var(--text-subtle);
+  font-size: var(--size-caption);
+}
+
+[data-role="history-value"],
+[data-role="history-diff-text"] {
+  margin: 4px 0 0;
   white-space: pre-wrap;
   overflow-wrap: anywhere;
 }
 
 [data-role="history-value"][data-empty="true"] {
   color: var(--text-subtle);
+  font-style: italic;
 }
 
-[data-role="history-restore"],
-[data-role="history-more"],
-[data-role="history-retry"] {
-  margin-top: 4px;
+[data-role="history-diff"] {
+  margin-top: 6px;
+  padding: 5px 8px;
+  border-left: 3px solid var(--accent-border);
+  border-radius: 0 var(--radius-control) var(--radius-control) 0;
+  background: var(--surface-sunken);
+}
+
+[data-role="history-diff-label"] {
+  margin: 0;
+}
+
+[data-role="history-diff-text"] {
+  font-size: var(--size-small);
+}
+
+[data-role="history-diff-text"] ins {
+  border-radius: 2px;
+  background: var(--accent-tint);
+  box-shadow: inset 0 -1px var(--accent-border);
+  text-decoration: none;
+}
+
+[data-role="history-diff-text"] del {
+  border-radius: 2px;
+  background: var(--danger-tint);
+  color: var(--danger-text);
+}
+
+[data-role="history-fields"] {
+  margin: 4px 0 0;
+}
+
+[data-role="history-more"] {
+  margin-top: 8px;
 }
 
 /* ------------------------------------------------------------------ */
