@@ -18,6 +18,8 @@
      on every surface above, --surface-sunken included. */
   --text: #322828;
   --text-muted: #5c4f48;
+  /* A select's arrow, in --text-muted. A file, as the panel's policy allows no data: images. */
+  --chevron: url("icons/chevron-light.svg");
   --text-subtle: #6e6058;
   --text-inverse: #fbf8f4;
 
@@ -92,6 +94,7 @@
 
   --text: #f2ebe3;
   --text-muted: #cbbfb4;
+  --chevron: url("icons/chevron-dark.svg");
   --text-subtle: #a8998d;
   --text-inverse: #322828;
 

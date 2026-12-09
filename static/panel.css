@@ -392,7 +392,7 @@ code,
   height: var(--height-value);
   padding: 0 10px;
   border: 0;
-  background: var(--surface);
+  background-color: var(--surface);
   color: var(--text);
   font: inherit;
   font-size: var(--size-value);
@@ -452,15 +452,15 @@ code,
   height: var(--height-field);
   padding: 0 9px;
   border: 0;
-  background: var(--surface);
+  background-color: var(--surface);
   color: var(--text);
   font: inherit;
   font-size: var(--size-field);
 }
 
-/* A select draws its own arrow inside the padding box, so it gets a touch less. */
+/* Room on the right for the drawn arrow. */
 .field > select[data-role="control"] {
-  padding: 0 7px;
+  padding-right: 28px;
 }
 
 .field[data-type="textarea"] [data-role="field-label"] {
@@ -558,6 +558,19 @@ textarea {
 input,
 select {
   height: var(--control-height);
+}
+
+/*
+ * Chrome's own arrow sits flush with the right edge. Draw one instead, the
+ * same inset as the text, so a select reads like the other controls.
+ */
+select {
+  appearance: none;
+  padding-right: 28px;
+  background-image: var(--chevron);
+  background-repeat: no-repeat;
+  background-position: right 8px center;
+  background-size: 16px 16px;
 }
 
 textarea {
@@ -816,7 +829,7 @@ h3 {
   border: 0;
   border-left: 1px solid var(--border);
   border-radius: 0;
-  background: var(--surface-raised);
+  background-color: var(--surface-raised);
   color: var(--text-muted);
   font-size: var(--size-field);
 }

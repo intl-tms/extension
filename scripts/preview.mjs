@@ -40,6 +40,7 @@ async function copyStyles() {
   for (const name of ["tokens.css", "panel.css"]) {
     await cp(new URL(`static/${name}`, root), new URL(name, out));
   }
+  await cp(new URL("static/icons/", root), new URL("icons/", out), { recursive: true });
 }
 
 const bundle = await context({
