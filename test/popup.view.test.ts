@@ -9,7 +9,10 @@ const A = "https://a.example";
 interface Setup {
   url?: string | undefined;
   sites?: unknown;
+  /** The active Site's stored address. */
   configUrl?: unknown;
+  /** Anything else in storage. */
+  stored?: Record<string, unknown>;
   granted?: boolean;
   /** What the browser answers to an access request; an Error makes the request itself fail. */
   answer?: boolean | Error;
@@ -21,7 +24,11 @@ async function popup(setup: Setup = {}) {
   let granted = setup.granted ?? false;
   const ports: PopupPorts = {
     activeTabUrl: async () => ("url" in setup ? setup.url : `${A}/pricing`),
-    readSettings: async () => ({ [STORAGE.sites]: setup.sites ?? [], [STORAGE.configUrl]: setup.configUrl ?? "" }),
+    readSettings: async () => ({
+      [STORAGE.sites]: setup.sites ?? [],
+      ...(setup.configUrl === undefined ? {} : { [STORAGE.configUrls]: { [A]: setup.configUrl } }),
+      ...(setup.stored ?? {}),
+    }),
     writeSettings: (values) => {
       calls.push("write");
       writes.push(values);
@@ -128,7 +135,7 @@ describe("Popup view", () => {
     const { writes, click, type } = await popup();
     type(" https://x/config ");
     await click(POPUP.on);
-    expect(writes).toEqual([{ [STORAGE.sites]: [A], [STORAGE.configUrl]: "https://x/config" }]);
+    expect(writes).toEqual([{ [STORAGE.sites]: [A], [STORAGE.configUrls]: { [A]: "https://x/config" } }]);
   });
 
   it("shows On once access is granted", async () => {
@@ -190,7 +197,28 @@ describe("Popup view", () => {
     const { writes, field } = await popup();
     field.value = " https://x/config ";
     field.dispatchEvent(new Event("change", { bubbles: true }));
-    expect(writes).toEqual([{ [STORAGE.configUrl]: "https://x/config" }]);
+    expect(writes).toEqual([{ [STORAGE.configUrls]: { [A]: "https://x/config" } }]);
+  });
+
+  it("stores the address for this Site only, keeping every other Site's", async () => {
+    const { writes, field } = await popup({ stored: { [STORAGE.configUrls]: { "https://b.example": "https://b.example/config" } } });
+    expect(field.value).toBe("");
+    field.value = "https://x/config";
+    field.dispatchEvent(new Event("change", { bubbles: true }));
+    expect(writes).toEqual([{ [STORAGE.configUrls]: { "https://b.example": "https://b.example/config", [A]: "https://x/config" } }]);
+  });
+
+  it("carries an earlier version's single address over to the listed Sites when it opens", async () => {
+    const { writes, field } = await popup({ sites: [A, "https://b.example"], stored: { [STORAGE.configUrl]: "https://old/config" } });
+    expect(writes[0]).toEqual({ [STORAGE.configUrls]: { [A]: "https://old/config", "https://b.example": "https://old/config" }, [STORAGE.configUrl]: "" });
+    expect(field.value).toBe("https://old/config");
+  });
+
+  it("stores nothing for a tab with no Site", async () => {
+    const { writes, field } = await popup({ url: "chrome://extensions" });
+    field.value = "https://x/config";
+    field.dispatchEvent(new Event("change", { bubbles: true }));
+    expect(writes).toEqual([]);
   });
 
   it("shows the stored address in the field", async () => {

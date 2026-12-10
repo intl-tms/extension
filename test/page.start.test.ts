@@ -60,7 +60,7 @@ describe("the Page Host bootstrap", () => {
     const { env, create, reads, flush } = environment();
     startPageHost(env, create);
     await flush();
-    expect(reads).toEqual([[STORAGE.sites, STORAGE.configUrl]]);
+    expect(reads).toEqual([[STORAGE.sites, STORAGE.configUrls, STORAGE.configUrl]]);
   });
 
   it("PH21 applies settings again when the Listed Sites change in storage", async () => {

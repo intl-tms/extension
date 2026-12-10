@@ -26,7 +26,11 @@ export function startPanel(api: PanelApi, container: HTMLElement): void {
   const version = api.runtime.getManifest().version;
   controller.bind(createPanelView({ callbacks: controller.callbacks, container, site: controller.site, version, theme }));
 
-  api.runtime.onMessage.addListener((incoming: unknown) => {
+  // A page's script sends to every extension context, the panel included. Only
+  // what the Worker relays, stamped with its tab and Site, is acted on.
+  const extensionOrigin = api.runtime.getURL("").replace(/\/$/, "");
+  api.runtime.onMessage.addListener((incoming: unknown, sender: chrome.runtime.MessageSender) => {
+    if (sender.tab !== undefined || sender.url === undefined || !sender.url.startsWith(`${extensionOrigin}/`)) return false;
     controller.handle(incoming);
     // The panel never replies: the Worker does.
     return false;

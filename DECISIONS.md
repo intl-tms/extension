@@ -298,3 +298,19 @@ was chosen and why.
   See the Core's DECISIONS.md, History (H).
 - **Needs `@intl-tms/core` 0.5.0**, the first release with history.
 
+
+## Security review fixes (0.8.0)
+
+- **Each Site has its own configuration address.** One synchronised address
+  served every Site, and the Popup wrote it on every change, so switching a
+  second Site on pointed the first Site's Page Host at the second's endpoints:
+  its usage reports and saves went there. Addresses are now stored by origin
+  (`configUrls`), the Page Host reads only its own Site's, and the Popup
+  changes only the active Site's. The single address of an earlier version is
+  still read for the Sites that were listed, and the Popup carries it over to
+  each of them the first time it opens, then clears it.
+- **The Side Panel acts only on what the Worker relays.** A page's script
+  sends to every extension context, the panel included, and the panel used to
+  look only at the message's own `to`. It now ignores any message whose sender
+  has a tab or is not one of the Extension's own pages, so a page cannot speak
+  to the panel directly however its messages are shaped.

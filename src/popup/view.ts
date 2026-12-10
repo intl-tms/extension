@@ -1,6 +1,6 @@
 import { editingAs, readSignInStatus } from "../shared/sign-in.js";
 import { accessPattern, siteOf } from "../shared/site.js";
-import { STORAGE, readSettings } from "../shared/storage.js";
+import { STORAGE, configUrlFor, migrateSettings, readSettings } from "../shared/storage.js";
 import { POPUP, PRODUCT } from "../shared/strings.js";
 import { addSite, canSwitchOn, checkAddress, hintFor, isOn, removeSite, siteLine, type PopupFacts } from "./logic.js";
 
@@ -42,7 +42,11 @@ export async function mountPopup({ container, ports }: PopupOptions): Promise<vo
   const document = container.ownerDocument;
   const site = siteOf(await ports.activeTabUrl().catch(() => undefined));
   const settings = readSettings(await ports.readSettings().catch(() => undefined));
+  // An earlier version's one address for every Site becomes each listed Site's own.
+  const migration = migrateSettings(settings);
+  if (migration !== undefined) void ports.writeSettings(migration).catch(() => undefined);
   let sites = settings.sites;
+  let configUrls: Record<string, string> = migration === undefined ? settings.configUrls : (migration[STORAGE.configUrls] as Record<string, string>);
   let granted = site === undefined ? false : await ports.isGranted(accessPattern(site)).catch(() => false);
 
   const title = document.createElement("h1");
@@ -72,7 +76,7 @@ export async function mountPopup({ container, ports }: PopupOptions): Promise<vo
   field.type = "url";
   field.spellcheck = false;
   field.placeholder = POPUP.addressPlaceholder;
-  field.value = settings.configUrl;
+  field.value = site === undefined ? "" : configUrlFor({ ...settings, configUrls }, site);
 
   const hint = document.createElement("p");
   hint.dataset.role = "hint";
@@ -106,18 +110,21 @@ export async function mountPopup({ container, ports }: PopupOptions): Promise<vo
 
   // The switch and the hint follow the field as the Editor types.
   field.addEventListener("input", render);
-  // Committed: focus left the field, or Enter.
+  // Committed: focus left the field, or Enter. Only this Site's address changes.
   field.addEventListener("change", () => {
-    void ports.writeSettings({ [STORAGE.configUrl]: field.value.trim() }).catch(() => undefined);
+    if (site === undefined) return;
+    configUrls = { ...configUrls, [site]: field.value.trim() };
+    void ports.writeSettings({ [STORAGE.configUrls]: configUrls }).catch(() => undefined);
   });
 
   on.addEventListener("click", () => {
     const address = checkAddress(field.value);
     if (site === undefined || !address.ok) return;
     sites = addSite(sites, site);
+    configUrls = { ...configUrls, [site]: address.address };
     // Intent is stored before the browser is asked, and not awaited: the
     // prompt can close the Popup, and the request must stay inside the click.
-    void ports.writeSettings({ [STORAGE.sites]: sites, [STORAGE.configUrl]: address.address }).catch(() => undefined);
+    void ports.writeSettings({ [STORAGE.sites]: sites, [STORAGE.configUrls]: configUrls }).catch(() => undefined);
     let request: Promise<boolean>;
     try {
       request = ports.requestAccess(accessPattern(site));

@@ -1,6 +1,7 @@
 // @vitest-environment jsdom
 import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
 import { strip } from "@intl-tms/core";
+import { STORAGE } from "../src/shared/storage.js";
 import { CONFIG_URL, SITE, boot, byId, cleanup, click, mark, outlined, settle } from "./support/page.js";
 
 const PAGE = `<p id="p">${mark("Hej", "greeting")}</p>`;
@@ -112,6 +113,19 @@ describe("loading the configuration", () => {
     const { replies } = page.command("save", { key: "greeting", values: { da: { value: "Hej da" } } });
     await settle();
     expect((replies[0] as { error?: string }).error).toBe("config-not-loaded");
+  });
+
+  it("fetches its own Site's address, never another Site's", async () => {
+    const page = boot({ html: PAGE });
+    await page.host.applySettings({ [STORAGE.sites]: [SITE, "https://b.example"], [STORAGE.configUrls]: { "https://b.example": "https://b.example/api/tms/config", [SITE]: `${SITE}/api/tms/config` } });
+    expect(page.requests.map((entry) => entry.url)).toContain(`${SITE}/api/tms/config`);
+    expect(page.requests.map((entry) => entry.url)).not.toContain("https://b.example/api/tms/config");
+  });
+
+  it("stays off when only another Site has an address", async () => {
+    const page = boot({ html: PAGE });
+    await page.host.applySettings({ [STORAGE.sites]: [SITE, "https://b.example"], [STORAGE.configUrls]: { "https://b.example": "https://b.example/api/tms/config" } });
+    expect(page.requests).toEqual([]);
   });
 
   it("CL11 does not fetch again when settings are re-applied with the same address", async () => {

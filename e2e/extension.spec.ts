@@ -64,7 +64,7 @@ test.afterAll(async () => {
 
 test("EE1 switching the Site On outlines a marked string in a tab that was already open", async () => {
   await expect(outlined(page)).toHaveCount(0);
-  await store({ sites: [site.origin], configUrl: site.configUrl });
+  await store({ sites: [site.origin], configUrls: { [site.origin]: site.configUrl } });
   await expect(page.locator("#title")).toHaveAttribute("data-tms-hl", /.*/);
 });
 

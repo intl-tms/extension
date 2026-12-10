@@ -54,7 +54,7 @@ test.afterAll(async () => {
 });
 
 test("SI1 signed out, switching the Site On marks nothing and the panel says nothing about signing in", async () => {
-  await store({ sites: [site.origin], configUrl: site.configUrl });
+  await store({ sites: [site.origin], configUrls: { [site.origin]: site.configUrl } });
   await expect(role(panel, "sign-in-line")).toHaveCount(0);
   await expect(role(panel, "sign-in-button")).toHaveCount(0);
   await expect(outlined()).toHaveCount(0);
