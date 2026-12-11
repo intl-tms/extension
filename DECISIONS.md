@@ -344,8 +344,7 @@ was chosen and why.
   at most `SLICE_SITES_MAX` (50) Sites' configurations are kept, the one stored
   longest ago forgotten first. A stash over the storage quota failed to
   persist for every tab.
-- **Still from Core 0.5.0 on npm:** the bounded word diff, the http(s) check
-  where a "Used on" address is followed, and the pairing and handler fixes
-  ship with the next Core release. The Extension's own `navigate` already
-  checks the scheme.
+- **Needs `@intl-tms/core` 0.6.0** (Extension 0.9.1), for the bounded word
+  diff in History. The Core's pairing and handler fixes run on the website,
+  not here. The Extension's own `navigate` already checks the scheme.
 
