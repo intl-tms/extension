@@ -307,10 +307,45 @@ was chosen and why.
   its usage reports and saves went there. Addresses are now stored by origin
   (`configUrls`), the Page Host reads only its own Site's, and the Popup
   changes only the active Site's. The single address of an earlier version is
-  still read for the Sites that were listed, and the Popup carries it over to
-  each of them the first time it opens, then clears it.
+  carried over only to the Site it belongs to (see 0.9.0 below).
 - **The Side Panel acts only on what the Worker relays.** A page's script
   sends to every extension context, the panel included, and the panel used to
   look only at the message's own `to`. It now ignores any message whose sender
   has a tab or is not one of the Extension's own pages, so a page cannot speak
   to the panel directly however its messages are shaped.
+
+## Security audit fixes (0.9.0)
+
+- **An earlier version's single address goes only to its own Site.** 0.8
+  carried it over to every listed Site, but that version rewrote it whenever a
+  Site was switched on, so with several Sites listed it held the last one's,
+  and the upgrade kept sending the others' saves and usage reports there. It
+  now goes to the only listed Site, or to the listed Site on its origin, and
+  to no other; `configUrlFor` falls back to it on the same rule. Any other
+  Site's address is entered again.
+- **Drafts and configuration are kept per Site.** The panel had one Core
+  store, which sets a dirty draft aside by key name only, so another listed
+  Site that opened a key of the same name (by a script's Alt-click, which the
+  Core highlighter accepts) got the first Site's unsaved draft, and the next
+  Save sent it to that Site. The view now keeps one store for each Site:
+  `open` and `setConfig` name the Site, the Hidden list (the tab's) comes
+  along when the store on screen changes, and another Site's configuration
+  waits in its own store instead of reshaping the form on screen.
+- **Loaded data comes from the Selection's tab.** `values-loaded` and
+  `usage-loaded` from any other tab are ignored, as `sign-in-changed` already
+  was.
+- **Save and history are bound to their Selection.** The panel sends the
+  Site and the selection id it issued the command for; the Worker refuses
+  (`stale-selection`) a command whose tab now holds another Site's Selection
+  or another selection, instead of forwarding the draft there.
+- **What a page can make the Worker store is bounded.** A tab's stash gives
+  up the inventory, then the Hidden list, then the status to stay under
+  `STASH_BOUND`; a configuration over that bound is relayed and not stored;
+  at most `SLICE_SITES_MAX` (50) Sites' configurations are kept, the one stored
+  longest ago forgotten first. A stash over the storage quota failed to
+  persist for every tab.
+- **Still from Core 0.5.0 on npm:** the bounded word diff, the http(s) check
+  where a "Used on" address is followed, and the pairing and handler fixes
+  ship with the next Core release. The Extension's own `navigate` already
+  checks the scheme.
+

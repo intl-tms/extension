@@ -63,9 +63,22 @@ describe("each Site has its own configuration address", () => {
     expect(configUrlFor(read, B)).toBe("");
   });
 
-  it("an earlier version's single address is carried over to every listed Site once, then forgotten", () => {
-    const read = readSettings({ [STORAGE.sites]: [A, B], [STORAGE.configUrl]: "https://old/config", [STORAGE.configUrls]: { [B]: "https://b.example/config" } });
-    expect(migrateSettings(read)).toEqual({ [STORAGE.configUrls]: { [A]: "https://old/config", [B]: "https://b.example/config" }, [STORAGE.configUrl]: "" });
+  it("an earlier version's single address is carried over to the one listed Site once, then forgotten", () => {
+    const read = readSettings({ [STORAGE.sites]: [A], [STORAGE.configUrl]: "https://old/config" });
+    expect(migrateSettings(read)).toEqual({ [STORAGE.configUrls]: { [A]: "https://old/config" }, [STORAGE.configUrl]: "" });
     expect(migrateSettings(readSettings({ [STORAGE.sites]: [A], [STORAGE.configUrls]: { [A]: "https://a.example/config" } }))).toBeUndefined();
+  });
+
+  it("with several Sites listed, the single address goes only to the Site it is on: it belonged to the last Site switched on", () => {
+    const read = readSettings({ [STORAGE.sites]: [A, B], [STORAGE.configUrl]: "https://b.example/config" });
+    expect(migrateSettings(read)).toEqual({ [STORAGE.configUrls]: { [B]: "https://b.example/config" }, [STORAGE.configUrl]: "" });
+    expect(configUrlFor(read, A)).toBe("");
+    expect(configUrlFor(read, B)).toBe("https://b.example/config");
+  });
+
+  it("with several Sites listed, a single address on none of them goes to none, and is forgotten", () => {
+    const read = readSettings({ [STORAGE.sites]: [A, B], [STORAGE.configUrl]: "https://old/config", [STORAGE.configUrls]: { [B]: "https://b.example/config" } });
+    expect(migrateSettings(read)).toEqual({ [STORAGE.configUrls]: { [B]: "https://b.example/config" }, [STORAGE.configUrl]: "" });
+    expect(configUrlFor(read, A)).toBe("");
   });
 });

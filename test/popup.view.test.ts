@@ -208,10 +208,16 @@ describe("Popup view", () => {
     expect(writes).toEqual([{ [STORAGE.configUrls]: { "https://b.example": "https://b.example/config", [A]: "https://x/config" } }]);
   });
 
-  it("carries an earlier version's single address over to the listed Sites when it opens", async () => {
-    const { writes, field } = await popup({ sites: [A, "https://b.example"], stored: { [STORAGE.configUrl]: "https://old/config" } });
-    expect(writes[0]).toEqual({ [STORAGE.configUrls]: { [A]: "https://old/config", "https://b.example": "https://old/config" }, [STORAGE.configUrl]: "" });
-    expect(field.value).toBe("https://old/config");
+  it("carries an earlier version's single address over to the listed Site it is on when it opens", async () => {
+    const { writes, field } = await popup({ sites: [A, "https://b.example"], stored: { [STORAGE.configUrl]: `${A}/config` } });
+    expect(writes[0]).toEqual({ [STORAGE.configUrls]: { [A]: `${A}/config` }, [STORAGE.configUrl]: "" });
+    expect(field.value).toBe(`${A}/config`);
+  });
+
+  it("gives an earlier version's single address on another Site's origin to that Site only", async () => {
+    const { writes, field } = await popup({ sites: [A, "https://b.example"], stored: { [STORAGE.configUrl]: "https://b.example/config" } });
+    expect(writes[0]).toEqual({ [STORAGE.configUrls]: { "https://b.example": "https://b.example/config" }, [STORAGE.configUrl]: "" });
+    expect(field.value).toBe("");
   });
 
   it("stores nothing for a tab with no Site", async () => {

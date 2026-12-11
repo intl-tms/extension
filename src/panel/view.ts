@@ -16,6 +16,7 @@ import {
   type HistoryLoad,
   type PanelHistory,
   type PanelState,
+  type PanelStore,
   type PanelWrite,
   type PersistOutcome,
   type ResolvedFilter,
@@ -221,8 +222,33 @@ export function createPanelView(options: PanelViewOptions): PanelDriver {
     return load;
   }
 
+  // One store for each Site: a draft, the drafts set aside and the
+  // configuration belong to the Site they were made for. Another Site that
+  // opens a key of the same name gets its own, and never the first one's.
   // History is offered only when the website serves it, which the configuration says.
-  const store = createPanelStore({ persist, loadHistory });
+  const stores = new Map<string, PanelStore>();
+  const storeFor = (site: string | undefined): PanelStore => {
+    const name = site ?? "";
+    let found = stores.get(name);
+    if (found === undefined) {
+      const created = createPanelStore({ persist, loadHistory });
+      // Only the store on screen repaints the panel.
+      created.subscribe(() => {
+        if (created === store) storeChanged();
+      });
+      stores.set(name, created);
+      found = created;
+    }
+    return found;
+  };
+  let store = storeFor(undefined);
+  /** Puts a Site's store on screen. The Hidden list is the tab's, not the Site's, so it comes along. */
+  const putOnScreen = (next: PanelStore): void => {
+    if (next === store) return;
+    const hidden = [...store.getState().hidden];
+    store = next;
+    if (hidden.length > 0 && next.getState().hidden.length === 0) next.setHidden(hidden);
+  };
 
   // ---------------------------------------------------------------------
   // Skeleton: built once. Repaints fill it.
@@ -1354,13 +1380,13 @@ export function createPanelView(options: PanelViewOptions): PanelDriver {
   }
 
   // History arrives whenever the website answers, so it repaints itself.
-  store.subscribe(() => {
+  function storeChanged(): void {
     const state = store.getState();
     const next = state.history;
     const last = paintedHistory;
     if (last !== undefined && last.available === next.available && last.status === next.status && last.entries === next.entries && last.more === next.more && last.selection === state.selection?.id) return;
     paintHistory();
-  });
+  }
 
   /**
    * The page's inventory: everything the last scan found. The Core publishes
@@ -1546,8 +1572,9 @@ export function createPanelView(options: PanelViewOptions): PanelDriver {
       editingAsLine.hidden = name === undefined;
     },
 
-    open(openedKey, locale, onPageValue) {
+    open(openedKey, locale, onPageValue, site) {
       harvest();
+      putOnScreen(storeFor(site));
       store.open(openedKey, locale, onPageValue);
       // A translation was clicked: that is what the Editor is now looking at.
       show("translation");
@@ -1594,9 +1621,15 @@ export function createPanelView(options: PanelViewOptions): PanelDriver {
       paintUsedOn();
     },
 
-    setConfig(config) {
+    setConfig(config, site) {
       harvest();
-      store.setConfig(config);
+      const target = storeFor(site);
+      target.setConfig(config);
+      // Another Site's configuration waits in its own store; with nothing open, the latest one is shown.
+      if (target !== store) {
+        if (store.getState().selection !== undefined) return;
+        putOnScreen(target);
+      }
       log.add("config", DIAGNOSTICS.config(config.locales ?? [], config.sourceLocale, config.schema !== undefined));
       paintToolbar();
       paintRows();

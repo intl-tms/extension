@@ -1,4 +1,4 @@
-import { isSite } from "./site.js";
+import { isSite, siteOf } from "./site.js";
 
 /**
  * The names of every stored value, defined once. Which storage area each lives
@@ -61,24 +61,37 @@ export function readSettings(stored: unknown): Settings {
 }
 
 /**
- * The configuration address of one Site: its own, or, for a Site that was
- * listed when an earlier version kept one address for all, that address. Never
- * another Site's.
+ * The listed Site an earlier version's single address belongs to, or nothing.
+ * That version rewrote the one address whenever a Site was switched on, so
+ * with several Sites listed it held the last one's: it is given to the only
+ * listed Site, or to the listed Site whose origin it is on, and to no other.
  */
-export function configUrlFor(settings: Settings, site: string): string {
-  if (Object.hasOwn(settings.configUrls, site)) return settings.configUrls[site]!;
-  return settings.sites.includes(site) ? settings.configUrl : "";
+function legacyOwner(settings: Settings): string | undefined {
+  if (settings.configUrl === "") return undefined;
+  if (settings.sites.length === 1) return settings.sites[0];
+  const at = siteOf(settings.configUrl);
+  return at !== undefined && settings.sites.includes(at) ? at : undefined;
 }
 
 /**
- * The write that carries an earlier version's single address over to every
- * listed Site that has none of its own, and clears it; nothing when there is
- * nothing to carry over.
+ * The configuration address of one Site: its own, or the single address of an
+ * earlier version when it belongs to this Site. Never another Site's.
+ */
+export function configUrlFor(settings: Settings, site: string): string {
+  if (Object.hasOwn(settings.configUrls, site)) return settings.configUrls[site]!;
+  return legacyOwner(settings) === site ? settings.configUrl : "";
+}
+
+/**
+ * The write that carries an earlier version's single address over to the
+ * listed Site it belongs to, when that Site has none of its own, and clears
+ * it; nothing when there is nothing to carry over. Every other Site's address
+ * is entered again.
  */
 export function migrateSettings(settings: Settings): Record<string, unknown> | undefined {
   if (settings.configUrl === "") return undefined;
-  const configUrls: Record<string, string> = {};
-  for (const site of settings.sites) configUrls[site] = settings.configUrl;
+  const owner = legacyOwner(settings);
+  const configUrls: Record<string, string> = owner === undefined ? {} : { [owner]: settings.configUrl };
   return { [STORAGE.configUrls]: { ...configUrls, ...settings.configUrls }, [STORAGE.configUrl]: "" };
 }
 

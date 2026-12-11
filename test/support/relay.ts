@@ -72,7 +72,7 @@ export function world(options: World = {}) {
   const relay = createRelay(ports);
 
   /** Delivers one message and waits for everything it started. */
-  async function deliver<K extends Kind>(kind: K, payload: Payloads[K], sender: Sender, ids: { tab?: number; selection?: string } = {}) {
+  async function deliver<K extends Kind>(kind: K, payload: Payloads[K], sender: Sender, ids: { tab?: number; site?: string; selection?: string } = {}) {
     const replies: unknown[] = [];
     const pending = relay.handle({ to: "worker", kind, payload, ...ids }, sender, (result) => void replies.push(result));
     await settle();
