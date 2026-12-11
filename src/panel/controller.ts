@@ -6,10 +6,12 @@ import { readSignInStatus, type SignInStatus } from "../shared/sign-in.js";
 
 /** The panel view's inbound calls, which mirror the Core panel store's one to one. */
 export interface PanelDriver {
-  open(key: string, locale: string, onPageValue: string): void;
+  /** Opens a key of one Site: drafts and configuration are kept per Site, so they never cross to another. */
+  open(key: string, locale: string, onPageValue: string, site?: string): void;
   setValues(key: string, values: ValuesEnvelope, error: boolean): void;
   setUsage(key: string, usages: Usage[], error: boolean): void;
-  setConfig(config: PanelConfig): void;
+  /** The configuration one Site serves. */
+  setConfig(config: PanelConfig, site?: string): void;
   setHidden(items: HiddenItem[]): void;
   /** Everything the page's last scan found, and the address it was found on. */
   setMarkers(items: PageMarker[], url: string | undefined): void;
@@ -64,14 +66,16 @@ export function createController(ports: ControllerPorts): Controller {
   /** The tab the shown Selection was clicked in: where its save and navigation go. */
   let selectionTab: number | undefined;
   let selectionSite: string | undefined;
+  /** Which opening of the key the shown Selection is: the Worker refuses a command meant for an earlier one. */
+  let selectionId: string | undefined;
   /** The tab that produced the shown Hidden list. */
   let hiddenTab: number | undefined;
   /** The tab that produced the shown Page list: where flash and open go, in preference to the Hidden one's. */
   let markersTab: number | undefined;
 
-  function send<K extends Kind>(kind: K, payload: Payloads[K], tab: number | undefined): Promise<unknown> {
+  function send<K extends Kind>(kind: K, payload: Payloads[K], tab: number | undefined, ids: { site?: string | undefined; selection?: string | undefined } = {}): Promise<unknown> {
     try {
-      return Promise.resolve(ports.send(message("worker", kind, payload, { tab })));
+      return Promise.resolve(ports.send(message("worker", kind, payload, { tab, ...ids })));
     } catch (error) {
       return Promise.reject(error instanceof Error ? error : new Error(String(error)));
     }
@@ -93,20 +97,32 @@ export function createController(ports: ControllerPorts): Controller {
       if (target === undefined || incoming === undefined) return false;
       dispatch<"panel", void>(
         {
-          "selection-opened": ({ payload, tab, site }) => {
+          "selection-opened": ({ payload, tab, site, selection }) => {
             selectionTab = tab;
             selectionSite = site;
-            target.open(payload.key, payload.locale, payload.value);
+            selectionId = selection;
+            if (site === undefined) target.open(payload.key, payload.locale, payload.value);
+            else target.open(payload.key, payload.locale, payload.value, site);
           },
-          "values-loaded": ({ payload }) => target.setValues(payload.key, payload.values ?? { locales: {} }, payload.error === true),
-          "usage-loaded": ({ payload }) => target.setUsage(payload.key, payload.usages ?? [], payload.error === true),
-          "config-loaded": ({ payload }) =>
-            target.setConfig({
+          // Loaded data is for the Selection's tab: another tab's would fill this form with its Site's data.
+          "values-loaded": ({ payload, tab }) => {
+            if (selectionTab !== undefined && tab !== selectionTab) return;
+            target.setValues(payload.key, payload.values ?? { locales: {} }, payload.error === true);
+          },
+          "usage-loaded": ({ payload, tab }) => {
+            if (selectionTab !== undefined && tab !== selectionTab) return;
+            target.setUsage(payload.key, payload.usages ?? [], payload.error === true);
+          },
+          "config-loaded": ({ payload, site }) => {
+            const config: PanelConfig = {
               locales: payload.config?.languages ?? [],
               schema: payload.config?.schema ?? undefined,
               sourceLocale: payload.config?.sourceLocale,
               capabilities: Array.isArray(payload.config?.capabilities) ? payload.config.capabilities.filter((name) => typeof name === "string") : [],
-            }),
+            };
+            if (site === undefined) target.setConfig(config);
+            else target.setConfig(config, site);
+          },
           "hidden-changed": ({ payload, tab }) => {
             hiddenTab = tab;
             target.setHidden(payload.items ?? []);
@@ -132,7 +148,9 @@ export function createController(ports: ControllerPorts): Controller {
       if (typeof key !== "string" || typeof locale !== "string" || typeof value !== "string") return;
       selectionTab = reply.tab;
       selectionSite = typeof reply.site === "string" ? reply.site : undefined;
-      driver.open(key, locale, value);
+      selectionId = undefined;
+      if (selectionSite === undefined) driver.open(key, locale, value);
+      else driver.open(key, locale, value, selectionSite);
       if (isObject(values) && isObject(values.locales)) driver.setValues(key, values as unknown as ValuesEnvelope, false);
       if (Array.isArray(usages)) driver.setUsage(key, usages as Usage[], false);
     },
@@ -142,7 +160,7 @@ export function createController(ports: ControllerPorts): Controller {
       async save(key, writes) {
         let reply: unknown;
         try {
-          reply = await send("save", { key, values: writes }, selectionTab);
+          reply = await send("save", { key, values: writes }, selectionTab, { site: selectionSite, selection: selectionId });
         } catch {
           // Worker gone, or nobody listening: "no answer", which the store reports as a connection error.
           return undefined;
@@ -153,7 +171,7 @@ export function createController(ports: ControllerPorts): Controller {
       async history(key, query) {
         let reply: unknown;
         try {
-          reply = await send("history", { key, query }, selectionTab);
+          reply = await send("history", { key, query }, selectionTab, { site: selectionSite, selection: selectionId });
         } catch {
           return undefined;
         }

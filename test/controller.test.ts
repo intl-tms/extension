@@ -336,3 +336,54 @@ describe("controller: signing in", () => {
     expect(calls.at(-1)).toEqual(["setSignIn", { state: "not-signed-in", descriptor: {} }]);
   });
 });
+
+describe("controller: another tab's messages do not reach the shown Selection", () => {
+  const SITE_B = "https://b.example";
+
+  it("values-loaded from another tab than the Selection's is ignored", () => {
+    const { calls, push } = setup();
+    push("selection-opened", { key: "hero.title", locale: "en", value: "Deploy now" }, { tab: 7, site: SITE });
+    calls.length = 0;
+    push("values-loaded", { key: "hero.title", values: VALUES }, { tab: 8, site: SITE_B });
+    expect(calls).toEqual([]);
+  });
+
+  it("usage-loaded from another tab than the Selection's is ignored", () => {
+    const { calls, push } = setup();
+    push("selection-opened", { key: "hero.title", locale: "en", value: "Deploy now" }, { tab: 7, site: SITE });
+    calls.length = 0;
+    push("usage-loaded", { key: "hero.title", usages: USAGES }, { tab: 8, site: SITE_B });
+    expect(calls).toEqual([]);
+  });
+
+  it("values-loaded from the Selection's tab still arrives", () => {
+    const { calls, push } = setup();
+    push("selection-opened", { key: "hero.title", locale: "en", value: "Deploy now" }, { tab: 7, site: SITE });
+    calls.length = 0;
+    push("values-loaded", { key: "hero.title", values: VALUES }, { tab: 7, site: SITE });
+    expect(calls).toEqual([["setValues", "hero.title", VALUES, false]]);
+  });
+
+  it("a Selection is opened for its Site, so drafts never cross Sites", () => {
+    const { calls, push } = setup();
+    push("selection-opened", { key: "hero.title", locale: "en", value: "Deploy now" }, { tab: 7, site: SITE });
+    expect(calls).toEqual([["open", "hero.title", "en", "Deploy now", SITE]]);
+  });
+
+  it("a configuration is set for the Site it came from", () => {
+    const { calls, push } = setup();
+    push("config-loaded", { config: { languages: ["en"] } }, { tab: 8, site: SITE_B });
+    expect(calls).toEqual([["setConfig", { locales: ["en"], schema: undefined, sourceLocale: undefined, capabilities: [] }, SITE_B]]);
+  });
+
+  it("a save and a history read name the Site and the selection they were issued for", async () => {
+    const { controller, sent, push } = setup(() => ({ entries: [] }));
+    push("selection-opened", { key: "hero.title", locale: "en", value: "Deploy now" }, { tab: 7, site: SITE, selection: "s1" });
+    await controller.callbacks.save("hero.title", {});
+    await controller.callbacks.history("hero.title", {});
+    expect(sent.map((m) => [m.kind, m.tab, m.site, m.selection])).toEqual([
+      ["save", 7, SITE, "s1"],
+      ["history", 7, SITE, "s1"],
+    ]);
+  });
+});

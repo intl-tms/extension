@@ -13,7 +13,7 @@ import {
 } from "@intl-tms/core/tools";
 import { dispatch, failedHistory, failedSave, message, parseFor, type ConfigSlice, type Kind, type Message, type PageMarker, type PageStatus, type Payloads } from "../shared/protocol.js";
 import type { SignInStatus } from "../shared/sign-in.js";
-import { readSettings } from "../shared/storage.js";
+import { configUrlFor, readSettings } from "../shared/storage.js";
 import { CONFIG_REASONS, CONSOLE } from "../shared/strings.js";
 
 /** How long the Toggle lives, in seconds. Renewed on every page load while edit mode is on. */
@@ -462,7 +462,9 @@ export function createPageHost(options: PageHostOptions): PageHost {
     const run = ++generation;
     lastStored = stored;
     const settings = readSettings(stored);
-    if (settings.configUrl === "" || !settings.sites.includes(origin)) {
+    // This Site's own address: another Site's endpoints never hear from this page.
+    const configUrl = configUrlFor(settings, origin);
+    if (configUrl === "" || !settings.sites.includes(origin)) {
       switchOff();
       return;
     }
@@ -497,15 +499,15 @@ export function createPageHost(options: PageHostOptions): PageHost {
     }
     report({ gate: "on", toggle: "set" });
 
-    if (config === undefined || configSource !== settings.configUrl || refetch) {
+    if (config === undefined || configSource !== configUrl || refetch) {
       refetch = false;
       report({ config: "loading" });
-      const loaded = await loadConfig(settings.configUrl);
+      const loaded = await loadConfig(configUrl);
       // Settings changed again while this waited: the later application decides.
       if (run !== generation) return;
       if (loaded.ok) {
         config = loaded.config;
-        configSource = settings.configUrl;
+        configSource = configUrl;
         report({ config: "loaded", protocol: "compatible", configReason: undefined });
         if (loaded.editor !== undefined && signIn?.state === "accepted") setSignIn({ state: "accepted", editor: loaded.editor });
         send("config-loaded", { config: slice(config) });

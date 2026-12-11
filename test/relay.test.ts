@@ -2,7 +2,7 @@ import { describe, expect, it } from "vitest";
 import type { PageStatus, PanelSeed } from "../src/shared/protocol.js";
 import type { SignInStatus } from "../src/shared/sign-in.js";
 import { STORAGE } from "../src/shared/storage.js";
-import { classifySender } from "../src/worker/relay.js";
+import { classifySender, SLICE_SITES_MAX } from "../src/worker/relay.js";
 import { SITE_A, SITE_B, memoryStore, noUnhandledRejections, page, panel, world } from "./support/relay.js";
 
 const VALUES = { locales: { en: { value: "Deploy now" } } };
@@ -596,3 +596,82 @@ describe("relay: the sign-in state", () => {
     expect(w.pushedOf("sign-in-changed").map((m) => [m.tab, m.payload.status])).toEqual([[7, { state: "accepted", editor: "Ada Jensen" }]]);
   });
 });
+
+describe("relay: a command is for the Selection it was issued for", () => {
+  const writes = { da: { value: "Udrul nu" } };
+
+  it("a save naming another Site than the tab's Selection is refused and goes nowhere", async () => {
+    const w = world();
+    w.tabReplies.set(7, { ok: true, results: {} });
+    await w.select(7, "hero.title", SITE_A);
+    // The tab moved on to Site B, which opened the same key name.
+    await w.select(7, "hero.title", SITE_B);
+    const { reply } = await w.deliver("save", { key: "hero.title", values: writes }, panel, { tab: 7, site: SITE_A });
+    expect(reply).toMatchObject({ ok: false, error: "stale-selection" });
+    expect(w.toTabs).toEqual([]);
+  });
+
+  it("a save naming another selection than the tab's is refused and goes nowhere", async () => {
+    const w = world();
+    w.tabReplies.set(7, { ok: true, results: {} });
+    await w.deliver("selection-opened", { key: "hero.title", locale: "en", value: "Deploy now" }, page(7), { selection: "s2" });
+    const { reply } = await w.deliver("save", { key: "hero.title", values: writes }, panel, { tab: 7, site: SITE_A, selection: "s1" });
+    expect(reply).toMatchObject({ ok: false, error: "stale-selection" });
+    expect(w.toTabs).toEqual([]);
+  });
+
+  it("a save naming the Site and selection of the tab's Selection is forwarded", async () => {
+    const w = world();
+    w.tabReplies.set(7, { ok: true, results: {} });
+    await w.deliver("selection-opened", { key: "hero.title", locale: "en", value: "Deploy now" }, page(7), { selection: "s1" });
+    await w.deliver("save", { key: "hero.title", values: writes }, panel, { tab: 7, site: SITE_A, selection: "s1" });
+    expect(w.toTabs.map((sent) => sent.tab)).toEqual([7]);
+  });
+
+  it("a history read naming another Site than the tab's Selection is refused and goes nowhere", async () => {
+    const w = world();
+    w.tabReplies.set(7, { entries: [] });
+    await w.select(7, "hero.title", SITE_A);
+    await w.select(7, "hero.title", SITE_B);
+    const { reply } = await w.deliver("history", { key: "hero.title" }, panel, { tab: 7, site: SITE_A });
+    expect(reply).toMatchObject({ error: true, failure: { reason: "stale-selection" } });
+    expect(w.toTabs).toEqual([]);
+  });
+});
+
+describe("relay: what a page can make it store is bounded", () => {
+  const huge = Array.from({ length: 5000 }, (_, i) => ({ id: `h${i}:title`, attribute: "title", key: `key.${i}`, value: "x".repeat(100) }));
+
+  it("a Hidden list that would take a tab's stash over its bound is not stashed, and is still relayed", async () => {
+    const w = world();
+    await w.deliver("hidden-changed", { items: huge }, page(7));
+    const stash = w.session.data.get(STORAGE.stash) as { tabs: Record<number, { hidden?: unknown }> };
+    expect(stash.tabs[7]?.hidden).toBeUndefined();
+    expect(w.pushedOf("hidden-changed")[0]?.payload.items).toHaveLength(5000);
+  });
+
+  it("a status that would take a tab's stash over its bound is not stashed", async () => {
+    const w = world();
+    await w.deliver("status-changed", { status: { state: "on", note: "x".repeat(300_000) } as never }, page(7));
+    const stash = w.session.data.get(STORAGE.stash) as { tabs: Record<number, { status?: unknown }> };
+    expect(stash.tabs[7]?.status).toBeUndefined();
+  });
+
+  it("a configuration over the bound is relayed but not stored", async () => {
+    const w = world();
+    const config = { languages: Array.from({ length: 40_000 }, (_, i) => `l${i}`), schema: null };
+    await w.deliver("config-loaded", { config }, page(7));
+    expect(w.durable.data.get(STORAGE.configSlices)).toBeUndefined();
+    expect(w.pushedOf("config-loaded")).toHaveLength(1);
+  });
+
+  it(`stores the configuration of at most ${"SLICE_SITES_MAX"} Sites, forgetting the one stored longest ago`, async () => {
+    const w = world();
+    const slice = { languages: ["en"], schema: null };
+    for (let i = 0; i <= SLICE_SITES_MAX; i++) await w.deliver("config-loaded", { config: slice }, page(7, `https://s${i}.example`));
+    const stored = w.durable.data.get(STORAGE.configSlices) as { sites: Record<string, unknown> };
+    expect(Object.keys(stored.sites)).toHaveLength(SLICE_SITES_MAX);
+    expect(stored.sites["https://s0.example"]).toBeUndefined();
+  });
+});
+

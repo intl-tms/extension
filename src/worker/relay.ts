@@ -19,6 +19,9 @@ import { STORAGE, type KeyValueStore } from "../shared/storage.js";
 /** The most one tab's stash may hold, in characters of JSON. Attached values beyond it are dropped and re-read on demand. */
 export const STASH_BOUND = 256 * 1024;
 
+/** The most Sites whose configuration is kept between Worker restarts; the one stored longest ago is forgotten first. */
+export const SLICE_SITES_MAX = 50;
+
 /** Who sent a message, as far as the Worker can tell. */
 export interface Sender {
   /** True for one of the Extension's own pages (the Side Panel, the Popup); false for a page script. */
@@ -193,6 +196,32 @@ export function createRelay(ports: RelayPorts): Relay {
     push(message("panel", incoming.kind, payload, { tab: sender.tab, site: sender.site, selection: incoming.selection }));
   }
 
+  /**
+   * Keeps a tab's stash under its bound: what a page announces can be any
+   * size, and a stash over the storage quota fails to persist for every tab.
+   * What is given up is re-sent by the page: the scan's inventory first, then
+   * the Hidden list, then the status.
+   */
+  function fit(entry: TabStash): void {
+    for (const part of ["markers", "hidden", "status"] as const) {
+      if (JSON.stringify(entry).length <= STASH_BOUND) return;
+      delete entry[part];
+    }
+  }
+
+  /**
+   * Why a command must not reach its tab: the panel issued it for a Selection
+   * the tab no longer holds (the tab moved to another Site, or another
+   * Selection replaced it). Nothing when it may go.
+   */
+  function stale(tab: number | null, command: Message): string | undefined {
+    const entry = tab === null ? undefined : stash.tabs[tab];
+    if (entry?.selection === undefined) return "no-selection";
+    if (command.site !== undefined && entry.site !== command.site) return "stale-selection";
+    if (command.selection !== undefined && entry.selectionId !== undefined && entry.selectionId !== command.selection) return "stale-selection";
+    return undefined;
+  }
+
   /** Attaches loaded data to the tab's Selection, if it is for that Selection. */
   function attach(sender: Sender, incoming: Message<"values-loaded"> | Message<"usage-loaded">, set: (selection: Selection) => void): void {
     const entry = sender.tab === undefined ? undefined : stash.tabs[sender.tab];
@@ -296,10 +325,22 @@ export function createRelay(ports: RelayPorts): Relay {
               ...(config.sourceLocale === undefined ? {} : { sourceLocale: config.sourceLocale }),
               ...(config.capabilities === undefined ? {} : { capabilities: config.capabilities }),
             };
-            if (sender.site !== undefined) {
-              slices.sites[sender.site] = slice;
-              slices.last = sender.site;
-              void slicesReady.then(() => ports.durable.set(STORAGE.configSlices, slices)).catch(() => undefined);
+            // A configuration is the website's to size: one that would not fit is relayed and not kept.
+            if (sender.site !== undefined && JSON.stringify(slice).length <= STASH_BOUND) {
+              const site = sender.site;
+              void slicesReady
+                .then(() => {
+                  // Re-stored last, so the Site stored longest ago is the first one forgotten.
+                  delete slices.sites[site];
+                  slices.sites[site] = slice;
+                  slices.last = site;
+                  for (const name of Object.keys(slices.sites)) {
+                    if (Object.keys(slices.sites).length <= SLICE_SITES_MAX) break;
+                    if (name !== site) delete slices.sites[name];
+                  }
+                  return ports.durable.set(STORAGE.configSlices, slices);
+                })
+                .catch(() => undefined);
             }
             relay(loaded, sender);
             return false;
@@ -310,6 +351,7 @@ export function createRelay(ports: RelayPorts): Relay {
             if (entry !== undefined && sender.tab !== undefined) {
               entry.hidden = items;
               stash.hiddenTab = sender.tab;
+              fit(entry);
               persist();
             }
             relay(changed, sender, { items });
@@ -326,7 +368,7 @@ export function createRelay(ports: RelayPorts): Relay {
               stash.markersTab = sender.tab;
               // A long page's inventory is the largest thing a tab can stash, and it is
               // re-sent by the next scan: the seed is what is given up, never the stash.
-              if (JSON.stringify(entry).length > STASH_BOUND) delete entry.markers;
+              fit(entry);
               persist();
             }
             relay(changed, sender, { ...(url === undefined ? {} : { url }), items });
@@ -337,6 +379,7 @@ export function createRelay(ports: RelayPorts): Relay {
             if (entry !== undefined) {
               const before = JSON.stringify(entry.status?.signIn);
               entry.status = changed.payload.status;
+              fit(entry);
               persist();
               // The panel shows only the sign-in part, so only its changes are relayed.
               const signIn = changed.payload.status.signIn;
@@ -387,8 +430,9 @@ export function createRelay(ports: RelayPorts): Relay {
               async () => {
                 // Commands name their tab; one that does not means the latest Selection's.
                 const tab = save.tab ?? stash.selectionTab;
-                if (tab === null || stash.tabs[tab]?.selection === undefined) {
-                  answer(failedSave("no-selection"));
+                const refusal = stale(tab, save);
+                if (refusal !== undefined || tab === null) {
+                  answer(failedSave(refusal ?? "no-selection"));
                   return;
                 }
                 // The key the panel sent, not the stashed one: the page's stale-selection
@@ -404,8 +448,9 @@ export function createRelay(ports: RelayPorts): Relay {
               async () => {
                 // To the tab whose translation the panel shows, like a save.
                 const tab = read.tab ?? stash.selectionTab;
-                if (tab === null || stash.tabs[tab]?.selection === undefined) {
-                  answer(failedHistory("no-selection"));
+                const refusal = stale(tab, read);
+                if (refusal !== undefined || tab === null) {
+                  answer(failedHistory(refusal ?? "no-selection"));
                   return;
                 }
                 answer(await ports.sendToTab(tab, message("page", "history", read.payload)));
